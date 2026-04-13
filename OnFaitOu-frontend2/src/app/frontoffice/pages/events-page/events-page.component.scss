@@ -1,0 +1,25 @@
+.events-hero {
+  background: linear-gradient(120deg, #f0fdf4 0%, #f8fafc 50%, #ecfeff 100%);
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  color: #14532d;
+  background: #dcfce7;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.hero-title {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  line-height: 1.15;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.hero-subtitle {
+  color: #334155;
+  max-width: 700px;
+}

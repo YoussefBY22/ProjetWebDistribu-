@@ -1,0 +1,286 @@
+.infra-section {
+  background: linear-gradient(180deg, #f8fbfc 0%, #ffffff 100%);
+}
+
+.section-title {
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.loading-text {
+  color: #64748b;
+}
+
+.catalog-grid {
+  display: block;
+}
+
+.infra-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.infra-card {
+  border: 1px solid #dbe4ef;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.infra-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 30px rgba(15, 23, 42, 0.12);
+}
+
+.infra-card.active {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.infra-image {
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+}
+
+.infra-body {
+  padding: 1rem;
+}
+
+.infra-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.infra-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0f766e;
+  background: #ccfbf1;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+}
+
+.infra-city {
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.infra-address {
+  color: #334155;
+  font-size: 0.88rem;
+}
+
+.infra-description {
+  color: #475569;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.view-rooms-btn {
+  border: 1px solid #0f766e;
+  background: #0f766e;
+  color: #ffffff;
+  border-radius: 0.7rem;
+  padding: 0.48rem 0.7rem;
+  width: 100%;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.view-rooms-btn:hover {
+  background: #115e59;
+  transform: translateY(-1px);
+}
+
+.rooms-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #ffffff;
+  padding: 1.1rem;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.rooms-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.58);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.rooms-modal {
+  width: min(980px, 100%);
+  max-height: 88vh;
+  background: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #dbe4ef;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  animation: roomsModalFade 0.2s ease;
+}
+
+.rooms-modal-header {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.close-modal-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 0.55rem;
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.rooms-modal-content {
+  padding: 1rem 1.1rem 1.1rem;
+  overflow: auto;
+  max-height: calc(88vh - 78px);
+}
+
+.rooms-subtitle {
+  color: #475569;
+  margin-bottom: 0.9rem;
+}
+
+.rooms-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.room-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+  padding: 0.75rem;
+}
+
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.room-category {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #065f46;
+  background: #d1fae5;
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+}
+
+.room-location {
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.room-meta {
+  display: grid;
+  gap: 0.2rem;
+  color: #334155;
+  font-size: 0.84rem;
+  margin-bottom: 0.45rem;
+}
+
+.room-description {
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.equipment-section {
+  border-top: 1px solid #cbd5e1;
+  padding-top: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.equipment-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.45rem;
+}
+
+.equipment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.equipment-item {
+  min-width: fit-content;
+}
+
+.equipment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 0.4rem;
+  padding: 0.25rem 0.45rem;
+  color: #0369a1;
+}
+
+.equipment-type {
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.equipment-name {
+  color: #0c4a6e;
+}
+
+.equipment-quantity {
+  color: #0369a1;
+  font-weight: 700;
+  margin-left: 0.2rem;
+}
+
+.no-equipment {
+  color: #94a3b8;
+  font-size: 0.79rem;
+  margin: 0;
+  font-style: italic;
+}
+
+@media (max-width: 991.98px) {
+  .infra-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes roomsModalFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

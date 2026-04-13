@@ -1,0 +1,105 @@
+<section class="infra-section pb-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <h2 class="section-title mb-0">Explore Infrastructures</h2>
+      <span class="text-muted">{{ infrastructures.length }} infrastructures</span>
+    </div>
+
+    <div *ngIf="infraLoading" class="loading-text">Loading infrastructures...</div>
+
+    <div *ngIf="!infraLoading && infrastructures.length === 0" class="loading-text">
+      No infrastructures available at the moment.
+    </div>
+
+    <div class="catalog-grid" *ngIf="!infraLoading && infrastructures.length > 0">
+      <div class="infra-list">
+        <article
+          class="infra-card"
+          *ngFor="let infra of infrastructures; trackBy: trackByInfrastructureId"
+          [class.active]="selectedInfrastructure?.id === infra.id">
+          <img
+            [src]="getInfraImageUrl(infra)"
+            [alt]="infra.name"
+            class="infra-image"
+            (error)="onImageError($event)"
+          />
+
+          <div class="infra-body">
+            <div class="infra-head">
+              <h5 class="mb-1">{{ infra.name }}</h5>
+              <span class="infra-badge">{{ infra.city }}</span>
+            </div>
+
+            <p class="infra-city mb-1">Postal Code: {{ infra.postalCode }}</p>
+            <p class="infra-address mb-2">{{ infra.address }}</p>
+            <p class="infra-description mb-3">{{ infra.description }}</p>
+
+            <button type="button" class="view-rooms-btn" (click)="viewAssignedRooms(infra)">
+              View Assigned Rooms
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rooms-modal-backdrop" *ngIf="showRoomsModal" (click)="closeRoomsModal()">
+  <div class="rooms-modal" (click)="$event.stopPropagation()">
+    <div class="rooms-modal-header">
+      <div>
+        <h4 class="mb-1">Assigned Rooms</h4>
+        <p class="rooms-subtitle mb-0" *ngIf="selectedInfrastructure as infra">
+          Infrastructure: <strong>{{ infra.name }}</strong>
+        </p>
+      </div>
+
+      <button type="button" class="close-modal-btn" (click)="closeRoomsModal()">x</button>
+    </div>
+
+    <div class="rooms-modal-content">
+      <div *ngIf="roomLoading" class="loading-text">Loading assigned rooms...</div>
+      <div *ngIf="roomError" class="alert alert-danger py-2">{{ roomError }}</div>
+
+      <div *ngIf="!roomLoading && assignedRooms.length > 0" class="rooms-list">
+        <article class="room-card" *ngFor="let room of assignedRooms; trackBy: trackBySalleId">
+          <div class="room-header">
+            <h6 class="mb-1">{{ room.name }}</h6>
+            <span class="room-category">{{ formatRoomCategory(room.category) }}</span>
+          </div>
+
+          <p class="room-location mb-2">{{ room.location }}</p>
+
+          <div class="room-meta">
+            <span><strong>Capacity:</strong> {{ room.capacity }} seats</span>
+            <span><strong>Surface:</strong> {{ room.surface }} m2</span>
+            <span><strong>Price:</strong> {{ room.price }} TND</span>
+          </div>
+
+          <p class="room-description mb-3">{{ room.description }}</p>
+
+          <!-- Equipment section -->
+          <div class="equipment-section" *ngIf="roomEquipements[room.id!] as equipements">
+            <h6 class="equipment-title">Équipements</h6>
+            <div class="equipment-list" *ngIf="equipements.length > 0">
+              <div class="equipment-item" *ngFor="let equipment of equipements">
+                <div class="equipment-badge">
+                  <span class="equipment-type">{{ equipment.type }}</span>
+                  <span class="equipment-name">{{ equipment.nom }}</span>
+                  <span class="equipment-quantity" *ngIf="equipment.quantite > 1">x{{ equipment.quantite }}</span>
+                </div>
+              </div>
+            </div>
+            <p class="no-equipment" *ngIf="equipements.length === 0">
+              No equipment assigned
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <p *ngIf="!roomLoading && selectedInfrastructure && assignedRooms.length === 0 && !roomError" class="loading-text mb-0">
+        No rooms assigned to this infrastructure yet.
+      </p>
+    </div>
+  </div>
+</div>

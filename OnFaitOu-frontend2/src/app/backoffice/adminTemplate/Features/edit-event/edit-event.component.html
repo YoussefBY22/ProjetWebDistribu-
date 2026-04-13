@@ -1,0 +1,145 @@
+<div class="page-container">
+
+  <div class="form-card mat-elevation-z8">
+
+    <div class="form-header">
+      <h2>Update Event</h2>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-spinner">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <form *ngIf="!isLoading" [formGroup]="eventForm" (ngSubmit)="onSubmit()">
+
+      <div class="upload-section">
+        <label class="upload-label">Image de l'événement</label>
+
+        <div class="upload-box" (click)="fileInput.click()">
+          <input
+            #fileInput
+            type="file"
+            hidden
+            accept="image/*"
+            (change)="onFileSelected($event)"
+          />
+
+          <ng-container *ngIf="!imagePreview; else imagePreviewBlock">
+            <div class="upload-content">
+              <div class="upload-icon">
+                <mat-icon>cloud_upload</mat-icon>
+              </div>
+
+              <div class="upload-text">
+                <p class="upload-title">Ajouter une image</p>
+                <p class="upload-subtitle">Cliquez pour sélectionner une image</p>
+                <p class="upload-format">Formats acceptés : JPG, PNG, WebP</p>
+              </div>
+
+              <button
+                mat-stroked-button
+                color="primary"
+                type="button"
+                class="upload-btn"
+                (click)="$event.stopPropagation(); fileInput.click()">
+                Choose Image
+              </button>
+            </div>
+          </ng-container>
+
+          <ng-template #imagePreviewBlock>
+            <div class="preview-card">
+              <img [src]="imagePreview" alt="preview" class="preview-image" (error)="onImageError($event)" />
+
+              <button
+                mat-mini-fab
+                color="warn"
+                type="button"
+                class="remove-btn"
+                (click)="$event.stopPropagation(); removeImage()">
+                <mat-icon>close</mat-icon>
+              </button>
+
+              <div class="preview-overlay">
+                <button
+                  mat-raised-button
+                  color="primary"
+                  type="button"
+                  (click)="$event.stopPropagation(); fileInput.click()">
+                  Change Image
+                </button>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Image URL</mat-label>
+        <input matInput formControlName="image" placeholder="Saisir l'URL de l'image" />
+        <mat-hint>You can paste a URL or upload an image above.</mat-hint>
+        <mat-error *ngIf="eventForm.get('image')?.hasError('required')">L'image est requise</mat-error>
+      </mat-form-field>
+
+      <div class="row-fields">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" placeholder="Ex: Concert Rock" />
+          <mat-error *ngIf="eventForm.get('name')?.hasError('required')">Le nom est requis</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Location</mat-label>
+          <input matInput formControlName="location" placeholder="Ex: Paris" />
+          <mat-error *ngIf="eventForm.get('location')?.hasError('required')">La localisation est requise</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row-fields">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="picker1" formControlName="startDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+          <mat-datepicker #picker1></mat-datepicker>
+          <mat-error *ngIf="eventForm.get('startDate')?.hasError('required')">La date de début est requise</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="picker2" formControlName="endDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+          <mat-datepicker #picker2></mat-datepicker>
+          <mat-error *ngIf="eventForm.get('endDate')?.hasError('required')">La date de fin est requise</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="full-width" *ngIf="eventForm.hasError('invalidDateRange')">
+        <small class="date-error">La date de début doit être avant la date de fin.</small>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Max Participants</mat-label>
+        <input matInput type="number" formControlName="maxParticipants" />
+        <mat-error *ngIf="eventForm.get('maxParticipants')?.hasError('required')">Le nombre maximum de participants est requis</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" rows="4"></textarea>
+        <mat-error *ngIf="eventForm.get('description')?.hasError('required')">La description est requise</mat-error>
+        <mat-error *ngIf="eventForm.get('description')?.hasError('minlength')">La description doit contenir au moins 10 caractères</mat-error>
+        <mat-error *ngIf="eventForm.get('description')?.hasError('maxlength')">La description ne doit pas dépasser 500 caractères</mat-error>
+      </mat-form-field>
+
+      <div class="button-group">
+        <button mat-raised-button color="primary" type="submit" [disabled]="eventForm.invalid || isLoading">
+          {{ isLoading ? 'En cours...' : 'Modifier' }}
+        </button>
+
+        <button mat-stroked-button type="button" (click)="onCancel()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

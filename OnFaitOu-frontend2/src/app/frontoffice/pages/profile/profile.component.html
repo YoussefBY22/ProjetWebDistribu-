@@ -1,0 +1,30 @@
+<section class="profile-page py-5">
+  <div class="container py-4">
+    <div class="profile-card">
+      <div class="profile-head">
+        <div class="avatar">{{ currentUser?.firstName?.charAt(0) || 'U' }}</div>
+        <div>
+          <h2>{{ currentUser?.firstName }} {{ currentUser?.lastName }}</h2>
+          <p>{{ currentUser?.email }}</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <article>
+          <span>Phone</span>
+          <strong>{{ currentUser?.phone || 'Not set' }}</strong>
+        </article>
+        <article>
+          <span>Account created</span>
+          <strong>{{ currentUser?.createdAt | date:'mediumDate' }}</strong>
+        </article>
+        <article>
+          <span>Reclamations</span>
+          <strong><a routerLink="/my-reclamations">View my reclamations</a></strong>
+        </article>
+      </div>
+
+      <p class="muted-note">Frontend-only profile view. Backend profile API can be connected later.</p>
+    </div>
+  </div>
+</section>

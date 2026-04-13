@@ -1,0 +1,172 @@
+<div class="page-container">
+
+    <div class="form-card mat-elevation-z8">
+
+        <div class="form-header">
+            <h2>Update Equipement</h2>
+        </div>
+
+        <form [formGroup]="equipementForm" (ngSubmit)="onSubmit()">
+
+           <div class="upload-section">
+  <label class="upload-label">Image de l’équipement</label>
+
+  <div class="upload-box" (click)="fileInput.click()">
+    <input
+      #fileInput
+      type="file"
+      hidden
+      accept="image/*"
+      (change)="onFileSelected($event)"
+    />
+
+    <ng-container *ngIf="!imagePreview; else imagePreviewBlock">
+      <div class="upload-content">
+        <div class="upload-icon">
+          <mat-icon>cloud_upload</mat-icon>
+        </div>
+
+        <div class="upload-text">
+          <p class="upload-title">Ajouter une image</p>
+          <p class="upload-subtitle">
+            Cliquez pour sélectionner une image
+          </p>
+          <p class="upload-format">Formats acceptés : JPG, PNG, WebP</p>
+        </div>
+
+        <button
+          mat-stroked-button
+          color="primary"
+          type="button"
+          class="upload-btn"
+          (click)="$event.stopPropagation(); fileInput.click()">
+          Choose Image
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #imagePreviewBlock>
+      <div class="preview-card">
+        <img [src]="imagePreview" alt="preview" class="preview-image" />
+
+        <button
+          mat-mini-fab
+          color="warn"
+          type="button"
+          class="remove-btn"
+          (click)="$event.stopPropagation(); removeImage()">
+          <mat-icon>close</mat-icon>
+        </button>
+
+        <div class="preview-overlay">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="$event.stopPropagation(); fileInput.click()">
+            Change Image
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+            <!-- NOM -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Nom</mat-label>
+                <input matInput formControlName="nom" />
+
+                <mat-error *ngIf="nom?.hasError('required') && nom?.touched">
+                    Nom is required
+                </mat-error>
+                <mat-error *ngIf="nom?.hasError('minlength') && nom?.touched">
+                    Minimum 3 characters
+                </mat-error>
+                <mat-error *ngIf="nom?.hasError('maxlength') && nom?.touched">
+                    Maximum 50 characters
+                </mat-error>
+            </mat-form-field>
+
+            <!-- TYPE -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Type</mat-label>
+                <input matInput formControlName="type" />
+
+                <mat-error *ngIf="type?.hasError('required') && type?.touched">
+                    Type is required
+                </mat-error>
+            </mat-form-field>
+
+            <!-- DESCRIPTION -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea matInput rows="4" formControlName="description"></textarea>
+
+                <mat-error *ngIf="description?.hasError('required') && description?.touched">
+                    Description is required
+                </mat-error>
+                <mat-error *ngIf="description?.hasError('minlength') && description?.touched">
+                    Minimum 5 characters
+                </mat-error>
+                <mat-error *ngIf="description?.hasError('maxlength') && description?.touched">
+                    Maximum 200 characters
+                </mat-error>
+            </mat-form-field>
+
+            <!-- QUANTITE -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Quantite</mat-label>
+                <input matInput type="number" formControlName="quantite" />
+
+                <mat-error *ngIf="quantite?.hasError('required') && quantite?.touched">
+                    Quantite is required
+                </mat-error>
+                <mat-error *ngIf="quantite?.hasError('min') && quantite?.touched">
+                    Quantite must be at least 1
+                </mat-error>
+            </mat-form-field>
+
+            <!-- ETAT -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Etat</mat-label>
+                <mat-select formControlName="etat">
+                    <mat-option value="DISPONIBLE">DISPONIBLE</mat-option>
+                    <mat-option value="PANNE">PANNE</mat-option>
+                    <mat-option value="MAINTENANCE">MAINTENANCE</mat-option>
+                </mat-select>
+
+                <mat-error *ngIf="etat?.hasError('required') && etat?.touched">
+                    Etat is required
+                </mat-error>
+            </mat-form-field>
+
+            <!-- DATE AJOUT -->
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Date Ajout</mat-label>
+                <input matInput type="date" formControlName="dateAjout" />
+
+                <mat-error *ngIf="dateAjout?.hasError('required') && dateAjout?.touched">
+                    Date Ajout is required
+                </mat-error>
+            </mat-form-field>
+
+            <!-- BUTTONS -->
+            <div class="button-group">
+
+                <button mat-raised-button color="primary" type="submit"
+                    [disabled]="isSubmitting || equipementForm.invalid">
+                    Update
+                </button>
+
+                <button mat-stroked-button type="button" (click)="goBack()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

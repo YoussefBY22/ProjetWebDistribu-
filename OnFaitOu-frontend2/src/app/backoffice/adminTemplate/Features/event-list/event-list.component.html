@@ -1,0 +1,288 @@
+<div class="page-container">
+
+  <div class="header-section">
+    <h2 class="page-title">Événements</h2>
+
+    <div class="actions-section">
+      <div class="custom-search">
+        <mat-icon>search</mat-icon>
+        <input
+          type="text"
+          placeholder="Search événement"
+          (keyup)="applyFilter($event)"
+        />
+      </div>
+
+      <button
+        mat-raised-button
+        color="accent"
+        class="rounded-button stats-btn"
+        (click)="openStatsModal()">
+        <mat-icon>insights</mat-icon>
+        Statistiques
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="rounded-button"
+        (click)="openAssignmentModal()">
+        <mat-icon>meeting_room</mat-icon>
+        Affectation
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="rounded-button"
+        [routerLink]="['/admin/evenements/create']">
+        <mat-icon>add</mat-icon>
+        Add Événement
+      </button>
+
+    </div>
+  </div>
+
+  <div *ngIf="dataSource.data.length === 0" class="empty-wrapper">
+    <div class="empty-line"></div>
+    <div class="empty-text">There is no événements</div>
+    <div class="empty-line"></div>
+  </div>
+
+  <div *ngIf="dataSource.data.length > 0"
+       class="table-card mat-elevation-z8">
+
+    <table mat-table [dataSource]="dataSource" class="full-width-table">
+
+      <ng-container matColumnDef="image">
+        <th mat-header-cell *matHeaderCellDef> Image </th>
+        <td mat-cell *matCellDef="let event">
+          <div class="event-image-wrapper">
+            <img
+              [src]="getImageUrl(event.image)"
+              class="event-image"
+              alt="Event image"
+              (error)="onImageError($event)"
+            />
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef> Name </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.name }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef> Description </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.description | slice:0:90 }}{{ (event.description?.length || 0) > 90 ? '...' : '' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="startDate">
+        <th mat-header-cell *matHeaderCellDef> Start Date </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.startDate | date:'short' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="endDate">
+        <th mat-header-cell *matHeaderCellDef> End Date </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.endDate | date:'short' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="location">
+        <th mat-header-cell *matHeaderCellDef> Location </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.location }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="rating">
+        <th mat-header-cell *matHeaderCellDef> Rating </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.rating }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="currentParticipants">
+        <th mat-header-cell *matHeaderCellDef> Current Participants </th>
+        <td mat-cell *matCellDef="let event">
+          {{ event.currentParticipants }} / {{ event.maxParticipants }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let event">
+          <button mat-icon-button class="action-btn edit-btn"
+                  [routerLink]="['/admin/evenements/edit', event.id]">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button class="action-btn delete-btn" (click)="openDeleteModal(event)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+
+  </div>
+
+</div>
+
+<div class="modal-overlay" *ngIf="showAssignmentModal">
+  <div class="modal-box assignment-modal">
+    <div class="modal-header">
+      <mat-icon class="stats-icon">meeting_room</mat-icon>
+      <h3>Affectation événement - infrastructure</h3>
+    </div>
+
+    <div class="assignment-selector">
+      <label for="eventSelect">Événement</label>
+      <select id="eventSelect" [value]="selectedEventForAssignmentId || ''" (change)="onEventSelectionChange($any($event.target).value)">
+        <option value="" disabled>Choisir un événement</option>
+        <option *ngFor="let event of dataSource.data" [value]="event.id">{{ event.name }}</option>
+      </select>
+    </div>
+
+    <div class="current-assignment" *ngIf="selectedEventForAssignment">
+      <span *ngIf="selectedEventForAssignment.infrastructureName; else noInfra">
+        Infrastructure actuelle:
+        <strong>{{ selectedEventForAssignment.infrastructureName }}</strong>
+      </span>
+      <ng-template #noInfra>
+        <span>Aucune infrastructure affectée actuellement.</span>
+      </ng-template>
+    </div>
+
+    <p class="assignment-feedback success" *ngIf="assignmentMessage">{{ assignmentMessage }}</p>
+    <p class="assignment-feedback error" *ngIf="assignmentError">{{ assignmentError }}</p>
+    <p class="assignment-feedback" *ngIf="assignmentLoading">Chargement...</p>
+
+    <div class="assignment-table-wrap" *ngIf="!assignmentLoading && infrastructuresAvailability.length > 0">
+      <table class="assignment-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Infrastructure</th>
+            <th>Nom</th>
+            <th>Disponibilité</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of infrastructuresAvailability">
+            <td>
+              <img
+                [src]="getInfrastructureImage(item.infrastructure.images?.[0]?.url)"
+                class="infra-thumb"
+                alt="Infrastructure image"
+              />
+            </td>
+            <td>{{ item.infrastructure.id }}</td>
+            <td>{{ item.infrastructure.name }}</td>
+            <td>
+              <span [class.available]="item.available" [class.unavailable]="!item.available">
+                {{
+                  item.assignedToCurrentEvent
+                    ? 'Affectée à cet événement'
+                    : (item.available ? 'Disponible' : 'Indisponible')
+                }}
+              </span>
+              <div class="busy-message" *ngIf="!item.available && !item.assignedToCurrentEvent && item.assignedEventName">
+                Affectée à: {{ item.assignedEventName }}
+              </div>
+            </td>
+            <td>
+              <button
+                mat-raised-button
+                [color]="item.assignedToCurrentEvent ? 'warn' : 'primary'"
+                [disabled]="!canAssign(item)"
+                (click)="onInfrastructureAction(item)">
+                {{ getActionLabel(item) }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="modal-actions">
+      <button mat-raised-button color="primary" (click)="closeAssignmentModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showStatsModal">
+  <div class="modal-box stats-modal">
+    <div class="modal-header">
+      <mat-icon class="stats-icon">insights</mat-icon>
+      <h3>Statistiques des Événements</h3>
+    </div>
+
+    <div class="stats-grid" *ngIf="stats">
+      <div class="stat-item">
+        <span class="stat-label">Total Événements</span>
+        <span class="stat-value">{{ stats.totalEvents }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">À venir (Upcoming)</span>
+        <span class="stat-value upcoming">{{ stats.upcomingEvents }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">En cours (Ongoing)</span>
+        <span class="stat-value ongoing">{{ stats.ongoingEvents }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Terminés (Finished)</span>
+        <span class="stat-value finished">{{ stats.finishedEvents }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Annulés (Cancelled)</span>
+        <span class="stat-value cancelled">{{ stats.cancelledEvents }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Moyenne Participants</span>
+        <span class="stat-value">{{ stats.averageParticipants | number:'1.1-1' }}</span>
+      </div>
+      <div class="stat-item highlight">
+        <span class="stat-label">Note Moyenne</span>
+        <span class="stat-value">{{ stats.averageRating | number:'1.1-2' }} / 5</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button mat-raised-button color="primary" (click)="closeStatsModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="modal-box delete-modal">
+
+    <h3>Confirm Delete</h3>
+    <p>Are you sure you want to delete this event: <strong>{{ selectedEventName }}</strong>?</p>
+
+    <div class="modal-actions">
+      <button mat-button (click)="cancelDelete()">Cancel</button>
+      <button mat-raised-button color="warn" (click)="confirmDelete()">
+        Delete
+      </button>
+    </div>
+
+  </div>
+</div>

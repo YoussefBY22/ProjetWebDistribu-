@@ -1,0 +1,83 @@
+<section class="hero-section py-5">
+  <div class="container py-lg-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="hero-tag">Hall Reservation Platform</span>
+        <h1 class="hero-title mt-3">Book Exceptional Spaces For Every Important Event</h1>
+        <p class="hero-subtitle mt-3 mb-4">
+          OnFaitOu helps you reserve premium halls for weddings, conferences, birthdays, seminars, and private events with a fast and professional experience.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-success btn-lg" routerLink="/sign-up">Start Booking</a>
+          <a class="btn btn-outline-dark btn-lg" routerLink="/sign-in">I Already Have an Account</a>
+          <a class="btn btn-outline-success btn-lg" routerLink="/reclamation">Send Reclamation</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-card shadow">
+          <h5 class="mb-3">Why choose OnFaitOu?</h5>
+          <ul class="mb-0">
+            <li>Curated premium venues</li>
+            <li>Clear pricing and capacities</li>
+            <li>Fast reservation workflow</li>
+            <li>Built for private and corporate events</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-event-catalog
+  [title]="'Featured Events'"
+  [subtitle]="'See upcoming events directly from the home page and open the full events catalog when you need it.'"
+  [limit]="4"
+  browseLink="/events"
+></app-event-catalog>
+
+<section class="infra-preview-section py-5">
+  <div class="container">
+    <div class="infra-preview-card">
+      <div>
+        <span class="infra-preview-tag">Infrastructure Directory</span>
+        <h2 class="section-title mt-3 mb-2">Browse Professional Infrastructures</h2>
+        <p class="infra-preview-text mb-0">
+          View complete infrastructure profiles and discover assigned room details in a dedicated catalog page.
+        </p>
+      </div>
+
+      <div class="infra-preview-actions">
+        <a class="btn btn-success" routerLink="/infrastructures">Explore Infrastructures</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="halls-section pb-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <h2 class="section-title mb-0">Featured Event Halls</h2>
+      <span class="text-muted">{{ halls.length }} venues available</span>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-xl-3" *ngFor="let hall of halls; trackBy: trackByHallId">
+        <article class="hall-card h-100">
+          <img [src]="hall.imageUrl" [alt]="hall.name" class="hall-image" />
+          <div class="hall-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h5 class="mb-1">{{ hall.name }}</h5>
+              <span class="hall-type">{{ hall.type }}</span>
+            </div>
+            <p class="hall-meta mb-2">{{ hall.city }} • {{ hall.capacity }} guests</p>
+            <p class="hall-description mb-3">{{ hall.description }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <strong class="hall-price">{{ hall.pricePerDay | number }} TND/day</strong>
+              <a class="btn btn-sm btn-outline-success" routerLink="/sign-in">Reserve</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>

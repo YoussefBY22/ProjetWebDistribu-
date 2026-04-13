@@ -1,0 +1,198 @@
+<div class="content reclamation-management">
+  <div class="page-header">
+    <div class="row align-items-end g-3">
+      <div class="col-lg-8">
+        <span class="section-tag">Backoffice</span>
+        <h2 class="page-title mb-2">Reclamation Management</h2>
+        <p class="page-subtitle mb-0">
+          Monitor all client claims, update status, assign an agent, and keep the escalation flow traceable.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <button class="btn btn-outline-secondary me-2" type="button" (click)="refreshSelected()" [disabled]="!selectedReclamation">
+          <i class="fa fa-sync-alt me-1"></i> Refresh selected
+        </button>
+        <button class="btn btn-dark" type="button" (click)="loadReclamations()">
+          <i class="fa fa-redo me-1"></i> Reload all
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid mb-4">
+    <article class="stat-card stat-total">
+      <span>Total claims</span>
+      <strong>{{ totalCount }}</strong>
+    </article>
+    <article class="stat-card stat-open">
+      <span>Open</span>
+      <strong>{{ openCount }}</strong>
+    </article>
+    <article class="stat-card stat-progress">
+      <span>In progress</span>
+      <strong>{{ progressCount }}</strong>
+    </article>
+    <article class="stat-card stat-resolved">
+      <span>Resolved</span>
+      <strong>{{ resolvedCount }}</strong>
+    </article>
+    <article class="stat-card stat-rejected">
+      <span>Rejected</span>
+      <strong>{{ rejectedCount }}</strong>
+    </article>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
+  <div *ngIf="loading" class="loading-panel">
+    <div class="spinner-border text-dark" role="status"></div>
+    <p class="mb-0 mt-3">Loading reclamations...</p>
+  </div>
+
+  <div *ngIf="!loading" class="management-grid">
+    <section class="list-panel">
+      <div class="panel-header">
+        <div>
+          <h4 class="mb-1">Claims inbox</h4>
+          <p class="text-muted mb-0">Filter and select a reclamation to review details.</p>
+        </div>
+
+        <button class="btn btn-outline-secondary btn-sm" type="button" (click)="clearFilters()">
+          Clear filters
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div class="input-group search-field">
+          <span class="input-group-text"><i class="fa fa-search"></i></span>
+          <input type="text" class="form-control" [(ngModel)]="searchTerm" name="adminReclamationSearch" placeholder="Search by title, client, agent" (input)="applyFilters()" />
+        </div>
+
+        <select class="form-select filter-select" [(ngModel)]="statusFilter" name="adminStatusFilter" (change)="applyFilters()">
+          <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+        </select>
+
+        <select class="form-select filter-select" [(ngModel)]="priorityFilter" name="adminPriorityFilter" (change)="applyFilters()">
+          <option *ngFor="let priority of priorityOptions" [value]="priority">{{ priority }}</option>
+        </select>
+      </div>
+
+      <div class="table-responsive reclamation-table">
+        <table class="table align-middle table-hover mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Client</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Agent</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let reclamation of filteredReclamations; trackBy: trackByReclamationId"
+              class="selectable-row"
+              [class.active]="selectedReclamation?.id === reclamation.id"
+              (click)="selectReclamation(reclamation)">
+              <td>#{{ reclamation.id }}</td>
+              <td>
+                <strong>{{ reclamation.title }}</strong>
+                <div class="row-note">{{ excerpt(reclamation.description) }}</div>
+              </td>
+              <td>Client {{ reclamation.clientId }}</td>
+              <td><span class="pill" [ngClass]="getStatusClass(reclamation.status)">{{ reclamation.status }}</span></td>
+              <td><span class="pill" [ngClass]="getPriorityClass(reclamation.priority)">{{ reclamation.priority }}</span></td>
+              <td>{{ reclamation.assignedAgent || 'Unassigned' }}</td>
+              <td>{{ formatDate(reclamation.createdAt) }}</td>
+            </tr>
+
+            <tr *ngIf="filteredReclamations.length === 0">
+              <td colspan="7" class="text-center py-4 text-muted">
+                No reclamations match the current filters.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="detail-panel" *ngIf="selectedReclamation as reclamation; else emptyDetail">
+      <div class="detail-card">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <span class="section-tag">Selected</span>
+            <h4 class="mb-1">Reclamation #{{ reclamation.id }}</h4>
+            <p class="text-muted mb-0">Client {{ reclamation.clientId }} · Created {{ formatDate(reclamation.createdAt) }}</p>
+          </div>
+          <span class="pill" [ngClass]="getStatusClass(reclamation.status)">{{ reclamation.status }}</span>
+        </div>
+
+        <div class="detail-block">
+          <span class="detail-label">Subject</span>
+          <strong>{{ reclamation.title }}</strong>
+        </div>
+
+        <div class="detail-block">
+          <span class="detail-label">Description</span>
+          <p class="mb-0">{{ reclamation.description }}</p>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <span class="detail-label">Priority</span>
+            <span class="pill" [ngClass]="getPriorityClass(reclamation.priority)">{{ reclamation.priority }}</span>
+          </div>
+          <div>
+            <span class="detail-label">Salle</span>
+            <strong>{{ reclamation.salleId || 'N/A' }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Updated</span>
+            <strong>{{ formatDate(reclamation.updatedAt) }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Agent</span>
+            <strong>{{ reclamation.assignedAgent || 'Unassigned' }}</strong>
+          </div>
+        </div>
+
+        <div class="detail-actions mt-4">
+          <label class="form-label">Change status</label>
+          <select class="form-select mb-3" [(ngModel)]="statusDrafts[reclamation.id]" name="selectedStatus">
+            <option *ngFor="let status of statusOptions.slice(1)" [value]="status">{{ status }}</option>
+          </select>
+          <button class="btn btn-primary w-100 mb-3" type="button" (click)="updateSelectedStatus()" [disabled]="updatingStatusId === reclamation.id">
+            {{ updatingStatusId === reclamation.id ? 'Updating...' : 'Update status' }}
+          </button>
+
+          <label class="form-label">Assign agent</label>
+          <input class="form-control mb-3" type="text" [(ngModel)]="agentDrafts[reclamation.id]" name="selectedAgent" placeholder="Agent name" />
+          <button class="btn btn-outline-dark w-100 mb-3" type="button" (click)="assignAgentToSelected()" [disabled]="assigningAgentId === reclamation.id">
+            {{ assigningAgentId === reclamation.id ? 'Assigning...' : 'Assign agent' }}
+          </button>
+
+          <div class="d-grid gap-2">
+            <button class="btn btn-warning" type="button" (click)="escalateSelected()">Escalate</button>
+            <button class="btn btn-outline-danger" type="button" (click)="deleteSelected()" [disabled]="deletingId === reclamation.id">
+              {{ deletingId === reclamation.id ? 'Deleting...' : 'Delete reclamation' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <ng-template #emptyDetail>
+      <aside class="detail-panel detail-placeholder">
+        <div class="detail-card placeholder-card">
+          <h4 class="mb-2">Select a reclamation</h4>
+          <p class="text-muted mb-0">
+            The selected claim will appear here with status controls, escalation actions, and assignment details.
+          </p>
+        </div>
+      </aside>
+    </ng-template>
+  </div>
+</div>

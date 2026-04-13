@@ -1,0 +1,27 @@
+.infrastructures-hero {
+  background: radial-gradient(circle at 15% 20%, #dcfce7 0%, rgba(220, 252, 231, 0.4) 40%, transparent 70%),
+    linear-gradient(125deg, #f8fafc 0%, #eff6ff 55%, #f0fdf4 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #14532d;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.hero-title {
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  line-height: 1.2;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.hero-subtitle {
+  color: #334155;
+  max-width: 760px;
+}

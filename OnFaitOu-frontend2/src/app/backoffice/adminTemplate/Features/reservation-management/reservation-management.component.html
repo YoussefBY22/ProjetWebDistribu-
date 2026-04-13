@@ -1,0 +1,84 @@
+<div class="container-fluid py-4">
+  <h3 class="mb-4">Gestion des Réservations</h3>
+
+  <!-- STATS -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold">📊 Événements les plus réservés</div>
+    <div class="card-body">
+      <div *ngIf="stats.length === 0" class="text-muted">Aucune statistique disponible.</div>
+      <div *ngFor="let s of stats" class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="fw-medium">{{ s.eventName || ('Événement #' + s.eventId) }}</span>
+          <span class="badge bg-primary rounded-pill">{{ s.total }} réservation(s)</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+          <div class="progress-bar bg-success" [style.width]="barWidth(s.total)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECHERCHE PAR DATE -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-auto">
+          <label class="form-label mb-1">Recherche par date de réservation</label>
+          <input type="date" class="form-control" [(ngModel)]="searchDate" />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary me-2" (click)="search()">Rechercher</button>
+          <button class="btn btn-outline-secondary" (click)="clearSearch()">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div *ngIf="loading" class="text-center py-5">Chargement...</div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <div class="card shadow-sm" *ngIf="!loading && reservations.length > 0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Événement</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Email</th>
+            <th>Date réservation</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of reservations">
+            <td>{{ r.id }}</td>
+            <td>{{ r.eventName || ('Événement #' + r.eventId) }}</td>
+            <td>{{ r.lastName }}</td>
+            <td>{{ r.firstName }}</td>
+            <td>{{ r.email }}</td>
+            <td>{{ r.joinedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td><span [class]="statusClass(r.status)">{{ r.status }}</span></td>
+            <td>
+              <select class="form-select form-select-sm d-inline-block w-auto me-2"
+                      [value]="r.status"
+                      (change)="updateStatus(r.id!, $any($event.target).value)">
+                <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+              </select>
+              <button class="btn btn-sm btn-danger" (click)="delete(r.id!)">
+                <i class="ti ti-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="alert alert-info mt-3" *ngIf="!loading && reservations.length === 0">
+    Aucune réservation trouvée.
+  </div>
+</div>

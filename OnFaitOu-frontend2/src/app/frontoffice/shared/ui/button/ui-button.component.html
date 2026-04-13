@@ -1,0 +1,4 @@
+<button [attr.type]="type" class="ui-btn" [class.block]="block" [class.primary]="variant === 'primary'" [class.secondary]="variant === 'secondary'" [class.danger]="variant === 'danger'" [class.ghost]="variant === 'ghost'" [disabled]="disabled || loading" (click)="onClick()">
+  <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
+  <span>{{ label }}</span>
+</button>

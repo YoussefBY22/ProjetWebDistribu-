@@ -1,0 +1,674 @@
+================================================================================
+📌 ENDPOINTS POSTMAN - TESTS COMPLETS
+================================================================================
+
+ÉTAPE 1 — PRÉPARATION
+====================================================================
+
+Avant de tester, assurez-vous que les 3 services sont lancés dans cet ordre :
+
+1. EUREKA SERVER (Terminal 1)
+   cd ../DemoEureka
+   mvn spring-boot:run
+   Attendez : "Started DemoEurekaApplication"
+
+2. EQUIPEMENT MICROSERVICE (Terminal 2)
+   cd ../EquipementMicroservice
+   mvn spring-boot:run
+   Attendez : "Started EquipementMicroserviceApplication"
+
+3. EVENT MICROSERVICE (Terminal 3)
+   cd "projet web distribué"
+   mvn spring-boot:run
+   Attendez : "Started MsEventApplication"
+
+Vérifiez Eureka : http://localhost:8761
+→ Vous devez voir EquipementMicroservice + MSEvent
+
+
+================================================================================
+SECTION 1 — VÉRIFICATION DE DÉMARRAGE
+================================================================================
+
+TEST 1.1 — Vérifier que Eureka Server est actif
+──────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8761
+Rôle : Vérifier que Eureka Server démarre correctement
+JSON : (aucun)
+
+Résultat attendu :
+Status : 200 OK
+Body : Page HTML du dashboard Eureka
+Vous devez voir dans le dashboard :
+  - Available Instances : EquipementMicroservice
+  - Available Instances : MSEvent
+
+Actions si ça ne fonctionne pas :
+  - Vérifiez que Terminal 1 (Eureka) est lancé
+  - Vérifiez que Java 17+ est installé
+
+
+TEST 1.2 — Vérifier que EquipementMicroservice démarre
+──────────────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8081/api/equipements/test
+Rôle : Endpoint simple pour tester si Equipement démarre sans erreur
+JSON : (aucun)
+
+Résultat attendu :
+Status : 200 OK
+Body : "✓ Microservice EquipementMicroservice est actif et fonctionnel!"
+
+Actions si ça ne fonctionne pas :
+  - Vérifiez les logs du Terminal 2
+  - Cherchez "Caused by:" dans les logs
+  - Le problème est généralement MySQL qui n'est pas connecté
+
+
+TEST 1.3 — Vérifier que MSEvent démarre
+────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8090/events/hello
+Rôle : Endpoint simple pour tester si Event démarre sans erreur
+JSON : (aucun)
+
+Résultat attendu :
+Status : 200 OK
+Body : "Bienvenue au microservice MSEvent!"
+
+Actions si ça ne fonctionne pas :
+  - Vérifiez que Terminal 3 (Event) est lancé
+  - Vérifiez les logs pour trouver l'erreur
+
+
+================================================================================
+SECTION 2 — TESTS EQUIPEMENT MICROSERVICE (DIRECT)
+================================================================================
+
+Ces tests appellent directement EquipementMicroservice sur le port 8081.
+Utiles pour déboguer le microservice sans passer par OpenFeign.
+
+
+TEST 2.1 — Voir la liste de TOUS les équipements
+────────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8081/api/equipements
+Rôle : Récupère la liste complète des équipements du microservice Equipement
+JSON : (aucun)
+
+Résultat attendu :
+Status : 200 OK
+Body :
+[
+  {
+    "idEquipement": 1,
+    "nom": "Chaise",
+    "type": "Mobilier",
+    "description": "Chaise de conférence",
+    "quantite": 50,
+    "etat": "DISPONIBLE",
+    "dateAjout": "2026-01-15",
+    "imageUrl": "/api/equipements/images/chair.jpg"
+  },
+  {
+    "idEquipement": 2,
+    "nom": "Table",
+    "type": "Mobilier",
+    ...
+  },
+  ...
+]
+
+Note : Si la liste est vide, c'est normal au premier démarrage.
+Il faut créer les équipements avant de les consulter (voir TEST 2.2).
+
+
+TEST 2.2 — CRÉER UN ÉQUIPEMENT (sans image)
+───────────────────────────────────────────
+
+Méthode : POST
+URL : http://localhost:8081/api/equipements
+Content-Type : application/x-www-form-urlencoded (sélectionner dans Postman)
+Rôle : Ajouter un nouvel équipement dans la base de données
+
+Paramètres (form-data, pas JSON) :
+  nom : "Chaise"
+  type : "Mobilier"
+  description : "Chaise ergonomique de (...]conférence"
+  quantite : 50
+  etat : "DISPONIBLE"
+  dateAjout : "2026-03-31"
+  image : (laisser vide pour ce test)
+
+Résultat attendu :
+Status : 201 Created (ou 200 OK)
+Body :
+{
+  "idEquipement": 1,
+  "nom": "Chaise",
+  "type": "Mobilier",
+  "description": "Chaise ergonomique de conférence",
+  "quantite": 50,
+  "etat": "DISPONIBLE",
+  "dateAjout": "2026-03-31",
+  "imageUrl": null
+}
+
+Note : L'image est null parce qu'on n'a pas uploadé de fichier.
+
+
+TEST 2.3 — Créer plusieurs équipements rapidement
+─────────────────────────────────────────────────
+
+Répétez TEST 2.2 plusieurs fois avec des équipements différents :
+
+Équipement 2 :
+  nom : "Table"
+  type : "Mobilier"
+  description : "Table de conférence"
+  quantite : 10
+  etat : "DISPONIBLE"
+  dateAjout : "2026-03-30"
+
+Équipement 3 :
+  nom : "Projecteur"
+  type : "Audiovisuel"
+  description : "Projecteur LED"
+  quantite : 3
+  etat : "DISPONIBLE"
+  dateAjout : "2026-03-25"
+
+Équipement 4 :
+  nom : "Microphone"
+  type : "Audiovisuel"
+  description : "Microphone sans fil"
+  quantite : 5
+  etat : "DISPONIBLE"
+  dateAjout : "2026-03-20"
+
+
+TEST 2.4 — Récupérer UN SEUL équipement par ID
+──────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8081/api/equipements/1
+Rôle : Récupère les détails d'un équipement spécifique
+JSON : (aucun)
+
+Résultat attendu :
+Status : 200 OK
+Body :
+{
+  "idEquipement": 1,
+  "nom": "Chaise",
+  "type": "Mobilier",
+  ...
+}
+
+Note : Remplacez le 1 par l'ID que vous voulez.
+Si l'ID n'existe pas, you get : Status 404 Not Found
+
+
+================================================================================
+SECTION 3 — TESTS OPENFEIGN (COMMUNICATION ENTRE MICROSERVICES)
+================================================================================
+
+Ces tests appellent EVENT sur le port 8090,
+qui appelle à son tour EQUIPEMENT sur le port 8081 via OpenFeign.
+C'est le test de la communication synchrone entre microservices.
+
+
+TEST 3.1 — Event récupère TOUS les équipements via OpenFeign
+─────────────────────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8090/events/equipements/all
+Rôle : Event appelle OpenFeign qui appelle EquipementMicroservice
+JSON : (aucun)
+
+Flux :
+  1. Client appelle Event (port 8090)
+  2. Event utilise @FeignClient pour appeler Equipement
+  3. Eureka résout "EquipementMicroservice" en "http://localhost:8081"
+  4. Event appelle http://localhost:8081/api/equipements
+  5. Event retourne le résultat au client
+
+Résultat attendu :
+Status : 200 OK
+Body : [liste d'équipements identique à TEST 2.1]
+Message de succès : Les 2 microservices communiquent correctement!
+
+Actions si ça ne fonctionne pas :
+  - Erreur : "Cannot resolve EquipementMicroservice" ?
+    → Eureka Server n'est pas lancé (Terminal 1)
+  - Erreur : "Connection refused" ?
+    → EquipementMicroservice n'est pas lancé (Terminal 2)
+  - Erreur : "org.springframework.cloud.openfeign not found" ?
+    → OpenFeign n'est pas dans pom.xml
+
+
+TEST 3.2 — Event récupère UN équipement spécifique via OpenFeign
+────────────────────────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8090/events/equipements/1
+Rôle : Event appelle OpenFeign pour UN équipement (pas la liste entière)
+JSON : (aucun)
+
+Flux :
+  1. Client appelle Event (port 8090)
+  2. Event utilise @FeignClient pour appeler Equipement/{id}
+  3. OpenFeign ajoute le {id} à l'URL
+  4. Appel OK vers http://localhost:8081/api/equipements/1
+  5. Event retourne l'équipement au client
+
+Résultat attendu :
+Status : 200 OK
+Body : {"idEquipement": 1, "nom": "Chaise", ...}
+
+Actions si ça ne fonctionne pas :
+  - Status 404 Not Found ?
+    → Cet équipement n'existe pas. Créez-le d'abord (TEST 2.2)
+
+
+TEST 3.3 — Vérifier la DISPONIBILITÉ d'un équipement via OpenFeign
+──────────────────────────────────────────────────────────────────
+
+Méthode : GET
+URL : http://localhost:8090/events/equipements/1/disponible
+Rôle : Vérifie si un équipement est disponible (quantité > 0)
+JSON : (aucun)
+
+Résultat attendu :
+Status : 200 OK
+Body :
+{
+  "idEquipement": 1,
+  "disponible": true,
+  "message": "Equipement disponible"
+}
+
+Ou si l'équipement est indisponible (quantité = 0) :
+{
+  "idEquipement": 1,
+  "disponible": false,
+  "message": "Equipement indisponible"
+}
+
+Utilité :
+- Event vérifie si un équipement peut être associé à un événement
+- Si quantité = 0, l'équipement n'est pas disponible
+
+
+================================================================================
+SECTION 4 — SCÉNARIO COMPLET (TOUT D'UN COUPLAVENTURE)
+================================================================================
+
+Voici l'ordre EXACT pour faire un test complet du système :
+
+ÉTAPE 1 : Démarrer les services (voir TOP du document)
+  ✓ Eureka Server lancé (port 8761)
+  ✓ EquipementMicroservice lancé (port 8081)
+  ✓ MSEvent lancé (port 8090)
+
+ÉTAPE 2 : Vérifier que Eureka voit les 2 services
+  → http://localhost:8761
+  → Doit afficher 2 instances : EquipementMicroservice + MSEvent
+
+ÉTAPE 3 : Créer des équipements (TEST 2.2 et TEST 2.3)
+  POST http://localhost:8081/api/equipements
+  (Créer au moins 4 équipements : Chaise, Table, Projecteur, Micro)
+
+ÉTAPE 4 : Vérifier que Event peut les voir via OpenFeign (TEST 3.1)
+  GET http://localhost:8090/events/equipements/all
+  Doit retourner les équipements créés à ÉTAPE 3
+
+ÉTAPE 5 : Vérifier un équipement spécifique (TEST 3.2)
+  GET http://localhost:8090/events/equipements/1
+  Doit retourner "Chaise"
+
+ÉTAPE 6 : Vérifier la disponibilité (TEST 3.3)
+  GET http://localhost:8090/events/equipements/1/disponible
+  Doit retourner disponible=true
+
+✓ Si tous les tests passent = OPENFEIGN FONCTIONNE CORRECTEMENT!
+
+
+================================================================================
+SECTION 5 — RÉSUMÉ DES ENDPOINTS
+================================================================================
+
+ÉQUIPEMENT MICROSERVICE (port 8081) :
+  GET  /api/equipements/test                ← Test simple
+  GET  /api/equipements                     ← Liste tous
+  GET  /api/equipements/{id}                ← Détail un
+  POST /api/equipements                     ← Créer
+  PUT  /api/equipements/{id}                ← Modifier
+  DELETE /api/equipements/{id}              ← Supprimer
+
+EVENT MICROSERVICE (port 8090) :
+  GET /events/hello                         ← Test simple
+  GET /events/equipements/all               ← Liste via OpenFeign
+  GET /events/equipements/{id}              ← Détail via OpenFeign
+  GET /events/equipements/{id}/disponible   ← Disponibilité via OpenFeign
+  + tous les endpoints Event existants
+
+
+
+================================================================================
+NOTES IMPORTANTES
+================================================================================
+
+1. ORDRE DE DÉMARRAGE CRITIQUE
+   Eureka DOIT démarrer en premier
+   Sinon : les autres services ne peuvent pas s'enregistrer
+
+2. @EnableFeignClients dans MsEventApplication
+   Obligatoire pour activer OpenFeign
+
+3. @FeignClient(name = "EquipementMicroservice")
+   Le nom DOIT correspondre à spring.application.name du service adverse
+
+4. DTOs
+   Event utilise EquipementDTO, pas la classe Equipement du microservice adverse
+   Cela maintient le découplage
+
+5. GESTION D'ERREURS
+   Try/catch en place pour les appels OpenFeign
+   Si Equipement ne répond pas → Status 503 Service Unavailable
+
+
+================================================================================
+SECTION 6 — TESTS RABBITMQ (COMMUNICATION ASYNCHRONE)
+================================================================================
+
+PRÉPARATION RABBITMQ
+───────────────────
+
+Avant de tester RabbitMQ, il FAUT installer RabbitMQ sur votre machine :
+
+1. Installer Erlang (dépendance de RabbitMQ)
+   Télécharger : https://www.erlang.org/downloads
+   Installer normalement (pas de configuration spéciale)
+
+2. Installer RabbitMQ
+   Télécharger : https://www.rabbitmq.com/download.html
+   Choisir "Windows Installer"
+   Installer normalement
+
+3. Activer le Management Plugin
+   Après installation, ouvrir PowerShell avec droits admin
+   Aller au dossier d'installation : C:\Program Files\RabbitMQ Server\rabbitmq_server-x.x.x
+   Exécuter :
+     .\sbin\rabbitmq-plugins.bat enable rabbitmq_management
+
+4. Vérifier que RabbitMQ fonctionne
+   → http://localhost:15672
+   → Login : guest / guest
+   → Vous devez voir le dashboard RabbitMQ
+
+5. Configuration par défaut (celle qu'on utilise)
+   Host : localhost
+   Port : 5672 (protocole AMQP)
+   Port Management : 15672 (interface web)
+   Username : guest
+   Password : guest
+
+
+IMPORTANT - ORDRE DE DÉMARRAGE POUR RABBITMQ
+───────────────────────────────────────────
+
+Pour que la communication asynchrone RabbitMQ fonctionne correctement,
+VOUS DEVEZ RESPECTER CET ORDRE DE DÉMARRAGE :
+
+1. Eureka Server (Terminal 1)
+   - Démarre d'abord comme avant
+
+2. EquipementMicroservice (Terminal 2)
+   - Doit démarrer AVANT MSEvent
+   - RAISON : C'est le consommateur qui DÉCLARE la queue
+   - Si on démarre MSEvent d'abord, il enverra des messages vers une queue inexistante
+
+3. RabbitMQ Server (Terminal 3 - OU Lance-moi avant tout)
+   - Déjà installé en service Windows (devrait démarrer automatiquement)
+   - Ou lancer manuellement si nécessaire : rabbitmq-server.bat
+   - Accessible via http://localhost:15672
+
+4. MSEvent (Terminal 4)
+   - Démarre EN DERNIER
+   - A ce moment, la queue existe déjà, donc ses messages seront reçus correctement
+
+
+TEST 6.1 — Vérifier que RabbitMQ est accessible
+────────────────────────────────────────────────
+
+Ouvrir dans le navigateur :
+http://localhost:15672
+
+Login : guest
+Password : guest
+
+Résultat attendu :
+- Vous voyez le dashboard RabbitMQ
+- En bas à gauche, la version de RabbitMQ
+- Page "Overview" avec les stats du serveur
+
+Si ça ne fonctionne pas :
+  - Vérifiez que RabbitMQ est installé
+  - Vérifiez que le plugin rabbitmq_management est activé
+  - Relancez RabbitMQ : net stop RabbitMQ && net start RabbitMQ (sur Windows)
+
+
+TEST 6.2 — Vérifier que la queue est créée (après démarrage d'Equipement)
+──────────────────────────────────────────────────────────────────────────
+
+Après avoir démarré EquipementMicroservice :
+
+Allez sur http://localhost:15672
+Cliquez sur l'onglet "Queues and Streams" (ou "Queues")
+
+Résultat attendu :
+Vous devez voir une queue appelée "equipement-event-queue"
+
+Si vous ne voyez pas la queue :
+  - EquipementMicroservice n'a pas démarré correctement
+  - Vérifiez les logs de EquipementMicroservice pour les erreurs RabbitMQ
+
+
+TEST 6.3 — Créer un événement et vérifier le message RabbitMQ
+──────────────────────────────────────────────────────────────
+
+Méthode : POST
+URL : http://localhost:8090/events
+Content-Type : application/json
+Rôle : Créer un événement et vérifier que le message est publié via RabbitMQ
+
+JSON à envoyer :
+{
+  "name": "Conférence Spring Boot",
+  "description": "Conférence sur l'architecture microservices",
+  "image": "conference.jpg",
+  "maxParticipants": 200,
+  "startDate": "2026-04-10",
+  "endDate": "2026-04-10",
+  "location": "Salle A - Esprit Tunis",
+  "rating": 4.5,
+  "status": "PLANNED"
+}
+
+Résultat attendu :
+Status : 201 Created (ou 200 OK)
+Body : L'événement créé avec l'ID générée
+
+Vérifications dans RabbitMQ Dashboard (http://localhost:15672) :
+  1. Allez dans l'onglet "Queues"
+  2. Cliquez sur la queue "equipement-event-queue"
+  3. Vous devez voir : "MessageDetails" avec 1 message non consommé
+
+Vérifications dans les logs de EquipementMicroservice (Terminal 2) :
+  1. Vous devez voir des logs comme :
+     "📨 Message RabbitMQ reçu"
+     "Event ID: [ID du nouvel événement]"
+     "Event Nom: Conférence Spring Boot"
+     "Action: CREATED"
+     "✓ Message traité avec succès"
+
+Si le message n'est pas reçu :
+  - Vérifiez que EquipementMicroservice a bien démarré et affiche "Started EquipementMicroserviceApplication"
+  - Vérifiez que la queue existe dans RabbitMQ
+  - Vérifiez que RabbitMQ n'a pas d'erreurs
+
+
+TEST 6.4 — Modifier un événement et vérifier la publication
+────────────────────────────────────────────────────────────
+
+Méthode : PUT
+URL : http://localhost:8090/events/1
+Content-Type : application/json
+Rôle : Modifier un événement et vérifier que le message UPDATE est publié
+
+JSON à envoyer :
+{
+  "name": "Conférence Spring Boot PREMIUM",
+  "description": "Conférence améliorée sur l'architecture microservices",
+  "maxParticipants": 300,
+  "location": "Salle VIP - Esprit Tunis"
+}
+
+Résultat attendu :
+Status : 200 OK
+Body : L'événement modifié
+
+Vérifications dans les logs de Terminal 2 (EquipementMicroservice) :
+  "✉️ Message RabbitMQ publié avec succès"
+  "Action: UPDATED"
+  "Event ID: 1"
+  "📨 Message RabbitMQ reçu"
+  "Action: UPDATED"
+  "✓ Message traité avec succès"
+
+
+TEST 6.5 — Supprimer un événement et vérifier la publication
+──────────────────────────────────────────────────────────────
+
+Méthode : DELETE
+URL : http://localhost:8090/events/1
+Content-Type : (aucun)
+Rôle : Supprimer un événement et vérifier que le message DELETE est publié
+
+Résultat attendu :
+Status : 200 OK
+
+Vérifications dans les logs de Terminal 2 (EquipementMicroservice) :
+  "✉️ Message RabbitMQ publié avec succès"
+  "Action: DELETED"
+  "Event ID: 1"
+  "📨 Message RabbitMQ reçu"
+  "Action: DELETED"
+  "🗑️ Événement supprimé : [Event Name]"
+  "Les équipements réservés sont maintenant libérés"
+  "✓ Message traité avec succès"
+
+
+TEST 6.6 — Comparer OpenFeign vs RabbitMQ
+──────────────────────────────────────────
+
+OpenFeign (SYNCHRONE - déjà testé en Section 3) :
+  ✓ Appel immédiat et blocant
+  ✓ Réponse directe si succès ou erreur
+  ✗ Bloque le microservice producteur
+  ✗ Couplage temps réel entre services
+
+RabbitMQ (ASYNCHRONE - nouveauté Section 6) :
+  ✓ Appel non-blocant
+  ✓ Producteur continue même si consommateur est indisponible
+  ✓ Découplage temporel entre services
+  ✓ Resilience : messages restent en queue si consommateur redémarre
+  ✗ Pas de réponse immédiate
+  ✗ Plus complexe à debugger
+
+
+================================================================================
+SECTION 7 — DIAGNOSTIC ET DÉPANNAGE RABBITMQ
+================================================================================
+
+Diagnostic 1 : Queue n'existe pas
+──────────────────────────────────
+Symptôme : Les logs de MSEvent montrent "Erreur lors de la publication du message RabbitMQ"
+
+Cause : EquipementMicroservice n'a pas démarré / n'a pas créé la queue
+
+Solution :
+  1. Vérifier que Terminal 2 affiche "Started EquipementMicroserviceApplication"
+  2. Consulter les logs de EquipementMicroservice pour les erreurs
+  3. Vérifier que RabbitMQ est accessible (http://localhost:15672)
+  4. Si erreur RabbitMQ, relancer le serveur RabbitMQ
+
+
+Diagnostic 2 : Messages reçus mais non traités
+───────────────────────────────────────────────
+Symptôme : Les messages RabbitMQ n'apparaissent pas dans les logs de EquipementMicroservice
+
+Cause : Le @RabbitListener n'est pas actif ou la configuration est mauvaise
+
+Solution :
+  1. Vérifier que EventMessageListener.java existe
+  2. Vérifier que la classe a l'annotation @Service
+  3. Vérifier que la méthode a @RabbitListener(queues = "equipement-event-queue")
+  4. Vérifier les logs avec level DEBUG : logging.level.org.springframework.amqp=DEBUG
+
+
+Diagnostic 3 : RabbitMQ ne démarre pas
+────────────────────────────────────────
+Symptôme : Connexion refuse sur localhost:5672
+
+Cause : RabbitMQ n'est pas installé ou n'est pas lancé
+
+Solution (Windows) :
+  1. Vérifier l'installation : C:\Program Files\RabbitMQ Server\rabbitmq_server-*
+  2. Ouvrir Services (services.msc)
+  3. Chercher "RabbitMQ" → doit avoir l'état "Démarré"
+  4. Si arrêté, cliquer droit → "Démarrer"
+  5. Si absent, relancer l'installeur RabbitMQ
+
+
+Diagnostic 4 : Messages empilés dans la queue
+────────────────────────────────────────────────
+Symptôme : La queue continue de croître, les messages ne sont jamais consommés
+
+Cause : Le listener lève une exception ou est désactivé
+
+Solution :
+  1. Allez sur http://localhost:15672
+  2. Cliquez sur la queue "equipement-event-queue"
+  3. Vous voyez le nombre de messages non consommés
+  4. Vérifier les logs de EquipementMicroservice pour les exceptions
+  5. Vous pouvez purger la queue en cliquant "Purge" pour recommencer
+
+
+Diagnostic 5 : Jackson2JsonMessageConverter n'est pas reconnu
+───────────────────────────────────────────────────────────────
+Symptôme : "org.springframework.amqp.support.converter not found"
+
+Cause : Dépendance spring-boot-starter-amqp n'est pas dans pom.xml
+
+Solution :
+  1. Ajouter à pom.xml :
+     <dependency>
+         <groupId>org.springframework.boot</groupId>
+         <artifactId>spring-boot-starter-amqp</artifactId>
+     </dependency>
+  2. Relancer le build : mvn clean install
+  3. Relancer le microservice
+
+
+
+
+================================================================================
+FIN DU DOCUMENT ENDPOINTS
+================================================================================

@@ -1,0 +1,9 @@
+<div class="toast-stack">
+  <div class="toast-item" *ngFor="let item of notifications$ | async" [class.success]="item.type === 'success'" [class.error]="item.type === 'error'" [class.info]="item.type === 'info'">
+    <div class="toast-content">
+      <strong>{{ item.title }}</strong>
+      <p>{{ item.message }}</p>
+    </div>
+    <button type="button" class="toast-close" (click)="dismiss(item.id)">x</button>
+  </div>
+</div>

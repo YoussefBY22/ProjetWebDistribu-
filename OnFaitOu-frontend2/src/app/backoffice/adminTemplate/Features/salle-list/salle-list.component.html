@@ -1,0 +1,509 @@
+<div class="content">
+  <div class="page-header">
+    <div class="row">
+      <div class="col-sm-12">
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Admin</a></li>
+          <li class="breadcrumb-item active">Room Management</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-header">
+          <div class="row align-items-center">
+            <div class="col">
+              <h4 class="card-title">Room List</h4>
+            </div>
+            <div class="col-auto">
+              <button (click)="navigateToCreate()" class="btn btn-primary">
+                <i class="fa fa-plus"></i> Add Room
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Search by name</label>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="searchTerm"
+                    placeholder="Room name"
+                    (input)="onSearchInput()"
+                    (keyup.enter)="onSearch()"
+                  />
+                  <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" type="button" (click)="onSearch()">
+                      <i class="fa fa-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-2">
+              <div class="form-group">
+                <label>Category</label>
+                <select class="form-control" [(ngModel)]="selectedCategory" (change)="onFilterChange()">
+                  <option value="">All categories</option>
+                  <option *ngFor="let category of categories" [value]="category.value">
+                    {{ category.label }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-2">
+              <div class="form-group">
+                <label>Location</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="locationFilter"
+                  placeholder="Location"
+                  (input)="onFilterChange()"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-2">
+              <div class="form-group">
+                <label>Min capacity</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  [(ngModel)]="minCapacity"
+                  min="0"
+                  placeholder="0"
+                  (input)="onFilterChange()"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-2">
+              <div class="form-group">
+                <label>Max capacity</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  [(ngModel)]="maxCapacity"
+                  min="0"
+                  placeholder="No max"
+                  (input)="onFilterChange()"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-1">
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <button class="btn btn-secondary btn-block" (click)="clearFilters()" title="Reset filters">
+                  <i class="fa fa-refresh"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="error" class="alert alert-danger">
+            {{ error }}
+          </div>
+
+          <div *ngIf="loading" class="text-center">
+            <div class="spinner-border" role="status">
+              <span class="sr-only">Loading...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!loading" class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Location</th>
+                  <th>Category</th>
+                  <th>Surface</th>
+                  <th>Capacity</th>
+                  <th>Price</th>
+                  <th>Equipments</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let salle of filteredSalles">
+                  <td>{{ salle.id }}</td>
+                  <td>{{ salle.name }}</td>
+                  <td>{{ salle.description }}</td>
+                  <td>{{ salle.location }}</td>
+                  <td>
+                    <span class="badge badge-info">{{ formatCategoryName(salle.category) }}</span>
+                  </td>
+                  <td>{{ salle.surface }} m²</td>
+                  <td>{{ salle.capacity }} people</td>
+                  <td>{{ salle.price }}</td>
+                  <td>
+                    <span class="badge badge-primary">{{ salle.equipementIds?.length || 0 }}</span>
+                  </td>
+                  <td>
+                    <div class="btn-group">
+                      <a [routerLink]="['/admin/salles/edit', salle.id]" class="btn btn-sm btn-warning" title="Edit room">
+                        <i class="fa fa-edit"></i>
+                      </a>
+                      <button class="btn btn-sm btn-info" (click)="openReclamationModal(salle)" title="Manage reclamations">
+                        <i class="fa fa-comments"></i>
+                      </button>
+                      <button class="btn btn-sm btn-primary" (click)="openEquipementsModal(salle)" title="Manage equipments">
+                        <i class="fa fa-cogs"></i>
+                      </button>
+                      <button class="btn btn-sm btn-danger" (click)="openDeleteModal(salle)" title="Delete room">
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngIf="filteredSalles.length === 0 && !loading">
+                  <td colspan="10" class="text-center">No halls found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div
+  class="modal fade"
+  [class.show]="showDeleteModal"
+  [style.display]="showDeleteModal ? 'block' : 'none'"
+  tabindex="-1"
+  role="dialog"
+  *ngIf="showDeleteModal"
+>
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Delete</h5>
+        <button type="button" class="close" (click)="closeDeleteModal()">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Are you sure you want to delete the hall
+          <strong>{{ salleToDelete?.name }}</strong>?
+        </p>
+        <p class="text-muted">This action cannot be undone.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showDeleteModal" *ngIf="showDeleteModal"></div>
+
+<!-- Equipements Modal -->
+<div
+  class="modal fade"
+  [class.show]="showEquipementsModal"
+  [style.display]="showEquipementsModal ? 'block' : 'none'"
+  tabindex="-1"
+  role="dialog"
+  *ngIf="showEquipementsModal"
+>
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Manage Equipments -
+          <strong>{{ selectedSalleForEquipements?.name }}</strong>
+        </h5>
+        <button type="button" class="close" (click)="closeEquipementsModal()">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="equipementsError" class="alert alert-danger">
+          {{ equipementsError }}
+        </div>
+
+        <!-- Assign equipment -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h6 class="mb-0">Assign a new equipment</h6>
+          </div>
+          <div class="card-body">
+            <div class="row align-items-end">
+              <div class="col-md-9">
+                <div class="form-group">
+                  <label>Available equipments</label>
+                  <select class="form-control" [(ngModel)]="selectedEquipementId">
+                    <option [ngValue]="null">Select an equipment</option>
+                    <option
+                      *ngFor="let equipement of availableEquipementsToAssign"
+                      [ngValue]="equipement.idEquipement"
+                    >
+                      {{ equipement.nom }} - {{ equipement.type }} - {{ equipement.etat }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-3">
+                <button
+                  class="btn btn-primary btn-block"
+                  (click)="affecterEquipement()"
+                  [disabled]="!selectedEquipementId || assigningEquipement"
+                >
+                  <i class="fa fa-plus"></i>
+                  {{ assigningEquipement ? 'Assigning...' : 'Assign' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned equipments -->
+        <div class="card">
+          <div class="card-header">
+            <h6 class="mb-0">Equipments assigned to this room</h6>
+          </div>
+
+          <div class="card-body">
+            <div *ngIf="equipementsLoading" class="text-center py-3">
+              <div class="spinner-border" role="status">
+                <span class="sr-only">Loading...</span>
+              </div>
+            </div>
+
+            <div *ngIf="!equipementsLoading" class="table-responsive">
+              <table class="table table-bordered table-hover" *ngIf="equipementsDeSalle.length > 0">
+                <thead>
+                  <tr>
+                    <th style="width: 90px;">Image</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th style="width: 110px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let equipement of equipementsDeSalle">
+                    <td class="text-center">
+                      <img
+                        *ngIf="equipement.imageUrl"
+                        [src]="equipement.imageUrl"
+                        [alt]="equipement.nom"
+                        style="width: 55px; height: 55px; object-fit: cover; border-radius: 6px;"
+                      />
+                      <span *ngIf="!equipement.imageUrl" class="text-muted">No image</span>
+                    </td>
+                    <td>{{ equipement.nom }}</td>
+                    <td>{{ equipement.type }}</td>
+                    <td>{{ equipement.description }}</td>
+                    <td>{{ equipement.quantite }}</td>
+                    <td>
+                      <span [class]="getEtatBadgeClass(equipement.etat)">
+                        {{ equipement.etat }}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="retirerEquipement(equipement.idEquipement)"
+                        [disabled]="removingEquipementId === equipement.idEquipement"
+                      >
+                        <i class="fa fa-times"></i>
+                        {{ removingEquipementId === equipement.idEquipement ? 'Removing...' : 'Remove' }}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div *ngIf="equipementsDeSalle.length === 0" class="text-center text-muted py-4">
+                No equipment assigned to this room yet.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeEquipementsModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showEquipementsModal" *ngIf="showEquipementsModal"></div>
+
+<!-- Reclamation Management Modal -->
+<div
+  class="modal fade"
+  [class.show]="showReclamationModal"
+  [style.display]="showReclamationModal ? 'block' : 'none'"
+  tabindex="-1"
+  role="dialog"
+  *ngIf="showReclamationModal"
+>
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fa fa-comments"></i>
+          Reclamations - <strong>{{ selectedSalleForReclamations?.name }}</strong>
+        </h5>
+        <button type="button" class="close" (click)="closeReclamationModal()">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="row mb-3">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h6 class="mb-0">Create New Reclamation</h6>
+              </div>
+              <div class="card-body">
+                <form>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>Title *</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          [(ngModel)]="newReclamation.title"
+                          name="reclamationTitle"
+                          placeholder="Reclamation title"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>Priority</label>
+                        <select class="form-control" [(ngModel)]="newReclamation.priority" name="reclamationPriority">
+                          <option *ngFor="let priority of priorities" [ngValue]="priority">
+                            {{ priority }}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Description *</label>
+                    <textarea
+                      class="form-control"
+                      rows="3"
+                      [(ngModel)]="newReclamation.description"
+                      name="reclamationDescription"
+                      placeholder="Describe the issue..."
+                    ></textarea>
+                  </div>
+
+                  <button type="button" class="btn btn-primary" (click)="createReclamation()">
+                    <i class="fa fa-plus"></i> Create Reclamation
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Existing Reclamations</h6>
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="selectedSalleForReclamations?.id && loadReclamations(selectedSalleForReclamations!.id!)"
+                >
+                  <i class="fa fa-refresh"></i> Refresh
+                </button>
+              </div>
+
+              <div class="card-body">
+                <div *ngIf="reclamations.length === 0" class="text-center text-muted">
+                  No reclamations found for this room.
+                </div>
+
+                <div *ngFor="let reclamation of reclamations" class="card mb-2">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-md-8">
+                        <h6 class="card-title mb-1">{{ reclamation.title }}</h6>
+                        <p class="card-text mb-1">{{ reclamation.description }}</p>
+                        <small class="text-muted">
+                          Client ID: {{ reclamation.clientId }} |
+                          Created: {{ reclamation.createdAt | date:'short' }}
+                        </small>
+                      </div>
+
+                      <div class="col-md-4 text-right">
+                        <span
+                          class="badge"
+                          [class.badge-success]="reclamation.status === 'RESOLVED'"
+                          [class.badge-warning]="reclamation.status === 'IN_PROGRESS'"
+                          [class.badge-danger]="reclamation.status === 'OPEN'"
+                          [class.badge-secondary]="reclamation.status === 'REJECTED'"
+                        >
+                          {{ reclamation.status }}
+                        </span>
+                        <br />
+                        <span
+                          class="badge mt-1"
+                          [class.badge-info]="reclamation.priority === 'LOW'"
+                          [class.badge-primary]="reclamation.priority === 'MEDIUM'"
+                          [class.badge-warning]="reclamation.priority === 'HIGH'"
+                          [class.badge-danger]="reclamation.priority === 'CRITICAL'"
+                        >
+                          {{ reclamation.priority }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeReclamationModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showReclamationModal" *ngIf="showReclamationModal"></div>

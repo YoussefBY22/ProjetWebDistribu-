@@ -1,0 +1,32 @@
+.ui-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.ui-card.compact {
+  border-radius: 0.85rem;
+}
+
+.ui-card-header {
+  padding: 1rem 1.05rem 0;
+}
+
+.ui-card-header h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.03rem;
+  font-weight: 700;
+}
+
+.ui-card-header p {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.ui-card-body {
+  padding: 1rem 1.05rem 1.05rem;
+}

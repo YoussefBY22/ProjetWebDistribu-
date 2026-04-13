@@ -1,0 +1,70 @@
+<nav class="navbar navbar-expand-lg fixed-top fo-navbar shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" routerLink="/home">
+      <span class="brand-mark">OF</span>
+      <span class="brand-text">OnFaitOu</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#frontofficeNavbar"
+      aria-controls="frontofficeNavbar"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="frontofficeNavbar">
+      <ul class="navbar-nav ms-auto me-3 align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            Home
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/infrastructures" routerLinkActive="active">Infrastructures</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/events" routerLinkActive="active">Events</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/reclamation" routerLinkActive="active">Reclamation</a>
+        </li>
+
+        <li class="nav-item account-menu" (click)="$event.stopPropagation()" *ngIf="currentUser$ | async as user">
+          <button type="button" class="account-trigger" (click)="toggleAccountMenu()">
+            <span class="avatar-circle">{{ user.firstName.charAt(0) | uppercase }}</span>
+            <span class="trigger-label">{{ user.firstName }}</span>
+            <i class="fa fa-angle-down"></i>
+          </button>
+
+          <div class="account-dropdown" *ngIf="accountMenuOpen">
+            <a routerLink="/profile" (click)="closeAccountMenu()">View profile</a>
+            <a routerLink="/my-reservations" (click)="closeAccountMenu()">My reservations</a>
+            <a routerLink="/my-reclamations" (click)="closeAccountMenu()">My reclamations</a>
+            <button type="button" (click)="logout()">Logout</button>
+          </div>
+        </li>
+
+        <li class="nav-item account-menu" (click)="$event.stopPropagation()" *ngIf="!(currentUser$ | async)">
+          <button type="button" class="account-trigger" (click)="toggleAccountMenu()">
+            <i class="fa fa-user-circle"></i>
+            <span class="trigger-label">Account</span>
+            <i class="fa fa-angle-down"></i>
+          </button>
+
+          <div class="account-dropdown" *ngIf="accountMenuOpen">
+            <a routerLink="/sign-in" (click)="closeAccountMenu()">Sign in</a>
+            <a routerLink="/sign-up" (click)="closeAccountMenu()">Create account</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

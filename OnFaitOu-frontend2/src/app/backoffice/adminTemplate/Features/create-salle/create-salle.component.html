@@ -1,0 +1,181 @@
+<div class="content">
+  <div class="page-header">
+    <div class="row">
+      <div class="col-sm-12">
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item"><a href="javascript:void(0);">Admin</a></li>
+          <li class="breadcrumb-item"><a routerLink="/admin/salles">Hall Management</a></li>
+          <li class="breadcrumb-item active">Create Hall</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-sm-12">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="card-title">Create New Hall</h4>
+        </div>
+        
+        <div class="card-body">
+          <!-- Error Message -->
+          <div *ngIf="error" class="alert alert-danger">
+            {{ error }}
+          </div>
+
+          <form #salleForm="ngForm" (ngSubmit)="onSubmit(salleForm)">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="name">Hall name <span class="text-danger">*</span></label>
+                  <input 
+                    type="text" 
+                    id="name"
+                    name="name"
+                    class="form-control" 
+                    [(ngModel)]="salle.name"
+                    required
+                    #name="ngModel"
+                    placeholder="Enter hall name">
+                  <div *ngIf="name.invalid && name.touched" class="text-danger">
+                    Name is required
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="capacity">Capacity <span class="text-danger">*</span></label>
+                  <input 
+                    type="number" 
+                    id="capacity"
+                    name="capacity"
+                    class="form-control" 
+                    [(ngModel)]="salle.capacity"
+                    required
+                    min="1"
+                    #capacity="ngModel"
+                    placeholder="Number of people">
+                  <div *ngIf="capacity.invalid && capacity.touched" class="text-danger">
+                    Capacity is required and must be greater than 0
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="location">Location <span class="text-danger">*</span></label>
+                  <input 
+                    type="text" 
+                    id="location"
+                    name="location"
+                    class="form-control" 
+                    [(ngModel)]="salle.location"
+                    required
+                    #location="ngModel"
+                    placeholder="Address or location">
+                  <div *ngIf="location.invalid && location.touched" class="text-danger">
+                    Location is required
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="surface">Surface (m²) <span class="text-danger">*</span></label>
+                  <input 
+                    type="number" 
+                    id="surface"
+                    name="surface"
+                    class="form-control" 
+                    [(ngModel)]="salle.surface"
+                    required
+                    min="1"
+                    step="0.1"
+                    #surface="ngModel"
+                    placeholder="Surface in square meters">
+                  <div *ngIf="surface.invalid && surface.touched" class="text-danger">
+                    Surface is required and must be greater than 0
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="category">Category <span class="text-danger">*</span></label>
+                  <select 
+                    id="category"
+                    name="category"
+                    class="form-control" 
+                    [(ngModel)]="salle.category"
+                    required
+                    #category="ngModel">
+                    <option *ngFor="let cat of categories" [value]="cat.value">
+                      {{ cat.label }}
+                    </option>
+                  </select>
+                  <div *ngIf="category.invalid && category.touched" class="text-danger">
+                    Category is required
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="price">Price</label>
+                  <input 
+                    type="text" 
+                    id="price"
+                    name="price"
+                    class="form-control" 
+                    [(ngModel)]="salle.price"
+                    placeholder="Rental price">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label for="description">Description</label>
+                  <textarea 
+                    id="description"
+                    name="description"
+                    class="form-control" 
+                    [(ngModel)]="salle.description"
+                    rows="4"
+                    placeholder="Describe the hall and its equipment"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="row">
+                <div class="col-md-12">
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary"
+                    [disabled]="salleForm.invalid || loading">
+                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ loading ? 'Creating...' : 'Create Hall' }}
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn btn-secondary ms-2"
+                    (click)="onCancel()">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

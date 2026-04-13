@@ -1,0 +1,38 @@
+<section class="event-details-section py-5">
+  <div class="container">
+    <p *ngIf="loading">Chargement de l'événement...</p>
+    <p *ngIf="!loading && error" class="text-danger">{{ error }}</p>
+
+    <div *ngIf="!loading && eventData" class="event-details-card">
+      <img [src]="getEventImage()" [alt]="eventData.name" class="event-main-image" />
+      <h2>{{ eventData.name }}</h2>
+      <p class="event-date">
+        {{ eventData.startDate | date: 'medium' }} - {{ eventData.endDate | date: 'medium' }}
+      </p>
+      <p>{{ eventData.description }}</p>
+      <p><strong>Lieu:</strong> {{ eventData.location }}</p>
+
+      <div class="infra-box" *ngIf="infrastructure" (click)="openInfrastructurePopup()">
+        <img [src]="getInfrastructureImage()" [alt]="infrastructure.name" class="infra-image" />
+        <div>
+          <h5 class="mb-1">{{ infrastructure.name }}</h5>
+          <p class="mb-0 text-muted">Cliquer pour voir les détails de l'infrastructure</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="popup-backdrop" *ngIf="showInfrastructurePopup" (click)="closeInfrastructurePopup()">
+  <div class="popup-card" (click)="$event.stopPropagation()">
+    <h4>Détails infrastructure</h4>
+    <div *ngIf="infrastructure">
+      <p><strong>Nom:</strong> {{ infrastructure.name }}</p>
+      <p><strong>Adresse:</strong> {{ infrastructure.address }}</p>
+      <p><strong>Ville:</strong> {{ infrastructure.city }}</p>
+      <p><strong>Code postal:</strong> {{ infrastructure.postalCode }}</p>
+      <p><strong>Description:</strong> {{ infrastructure.description }}</p>
+    </div>
+    <button class="btn btn-sm btn-secondary" (click)="closeInfrastructurePopup()">Fermer</button>
+  </div>
+</div>

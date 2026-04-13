@@ -1,0 +1,16 @@
+.auth-section {
+  min-height: calc(100vh - 190px);
+  background: linear-gradient(145deg, #f0fdf4 0%, #f8fafc 55%, #ecfeff 100%);
+}
+
+.auth-card {
+  padding: 1.8rem;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+h2 {
+  font-weight: 700;
+  color: #0f172a;
+}

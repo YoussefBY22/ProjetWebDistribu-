@@ -1,0 +1,84 @@
+<app-toast-stack></app-toast-stack>
+
+<section class="complaint-page py-5">
+  <div class="container py-4">
+    <div class="form-shell">
+      <app-ui-card title="Reclamation form" subtitle="Tell us what happened and our team will review it.">
+        <div class="auth-cta" *ngIf="!isAuthenticated">
+          <div>
+            <strong>Sign in required</strong>
+            <p>Please sign in to submit your reclamation.</p>
+          </div>
+          <app-ui-button
+            label="Sign in"
+            variant="secondary"
+            (pressed)="goToSignIn()"></app-ui-button>
+        </div>
+
+        <form [formGroup]="reclamationForm" (ngSubmit)="submit()" novalidate class="complaint-form">
+          <div class="field-group">
+            <input id="complaint-title" type="text" formControlName="title" class="field-input" placeholder=" " />
+            <label for="complaint-title">Title</label>
+          </div>
+          <small class="field-error" *ngIf="titleControl.touched && titleControl.invalid">{{ titleErrorMessage }}</small>
+
+          <div class="field-group">
+            <select id="complaint-priority" formControlName="priority" class="field-input select-input">
+              <option *ngFor="let priority of priorities" [value]="priority">{{ priority }}</option>
+            </select>
+            <label for="complaint-priority">Priority</label>
+          </div>
+
+          <div class="field-group textarea-group">
+            <textarea
+              id="complaint-description"
+              rows="7"
+              formControlName="description"
+              class="field-input"
+              placeholder=" "></textarea>
+            <label for="complaint-description">Description</label>
+          </div>
+          <small class="field-error" *ngIf="descriptionControl.touched && descriptionControl.invalid">{{ descriptionErrorMessage }}</small>
+
+          <div class="attachment-box">
+            <div class="attachment-head">
+              <span>Attachments (optional)</span>
+              <small>Up to {{ maxAttachments }} files, {{ maxAttachmentSizeMb }}MB each</small>
+            </div>
+            <label class="attachment-picker" for="attachmentInput">
+              <i class="fa fa-paperclip"></i>
+              Select files
+            </label>
+            <input
+              id="attachmentInput"
+              type="file"
+              multiple
+              (change)="onFilesSelected($event)"
+              [disabled]="!isAuthenticated" />
+
+            <div class="attachment-list" *ngIf="attachments.length">
+              <div class="attachment-item" *ngFor="let file of attachments; let i = index">
+                <div>
+                  <strong>{{ file.name }}</strong>
+                  <small>{{ formatFileSize(file.size) }}</small>
+                </div>
+                <button type="button" (click)="removeAttachment(i)">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <app-ui-button
+            type="submit"
+            [block]="true"
+            [loading]="submitting"
+            [disabled]="submitting || !isAuthenticated"
+            label="Submit reclamation"></app-ui-button>
+
+          <small class="api-note" *ngIf="attachments.length">
+            Attachment upload is frontend-only for now until the backend endpoint is connected.
+          </small>
+        </form>
+      </app-ui-card>
+    </div>
+  </div>
+</section>

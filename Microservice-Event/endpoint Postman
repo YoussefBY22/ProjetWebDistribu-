@@ -1,0 +1,459 @@
+================================================================================
+DOCUMENTATION DES ENDPOINTS - MICROSERVICE MSEvent
+================================================================================
+
+⚠️  IMPORTANTE: Avant de tester, assurez-vous que:
+1. Eureka Server est en cours d'exécution sur le port 8761
+2. Le microservice MSEvent est lancé (port 8090)
+3. Vous utilisez Postman ou un outil similaire
+
+================================================================================
+INFORMATIONS DE BASE
+================================================================================
+
+🔵 VÉRIFIER QUE LE MICROSERVICE EST ACTIF
+───────────────────────────────────────────
+Méthode HTTP:   GET
+URL:            http://localhost:8090/events/hello
+Description:    Endpoint simple pour vérifier que le microservice répond
+Réponse:        200 OK avec le message: "Bienvenue au microservice MSEvent!"
+Exemple:
+{
+  "response": "Bienvenue au microservice MSEvent!"
+}
+
+================================================================================
+CRUD - CREATE (Ajouter un événement)
+================================================================================
+
+➕ CRÉER UN NOUVEL ÉVÉNEMENT
+───────────────────────────────────────────
+Méthode HTTP:   POST
+URL:            http://localhost:8090/events/create
+Description:    Crée un nouvel événement dans la base de données
+Code Réponse:   201 CREATED (succès) ou 400 BAD REQUEST (erreur)
+
+JSON à envoyer (remplacez les valeurs par vos données):
+{
+  "name": "Conférence DevOps 2024",
+  "description": "Une conférence complète sur les pratiques DevOps modernes et l'automation",
+  "image": "https://example.com/devops.jpg",
+  "maxParticipants": 80,
+  "startDate": "2024-04-15T09:00:00",
+  "endDate": "2024-04-15T12:00:00",
+  "location": "Salle A - ESPRIT"
+}
+
+Exemple de réponse (201 CREATED):
+{
+  "id": 1,
+  "name": "Conférence DevOps 2024",
+  "description": "Une conférence complète sur les pratiques DevOps modernes et l'automation",
+  "image": "https://example.com/devops.jpg",
+  "maxParticipants": 80,
+  "startDate": "2024-04-15T09:00:00",
+  "endDate": "2024-04-15T12:00:00",
+  "location": "Salle A - ESPRIT",
+  "rating": 0.0,
+  "status": "UPCOMING",
+  "createdAt": "2024-04-01T10:30:00",
+  "updatedAt": "2024-04-01T10:30:00",
+  "currentParticipants": 0
+}
+
+⚠️  VALIDATIONS LORS DE LA CRÉATION:
+- Le nom est obligatoire et doit avoir entre 3-100 caractères
+- La description est obligatoire et doit avoir entre 10-500 caractères
+- Le nombre de participants doit être positif
+- startDate DOIT être avant endDate (sinon: "La date de début doit être avant la date de fin")
+- Si validation échoue: erreur 400 BAD REQUEST
+
+================================================================================
+CRUD - READ (Récupérer les événements)
+================================================================================
+
+📖 LISTER TOUS LES ÉVÉNEMENTS
+───────────────────────────────────────────
+Méthode HTTP:   GET
+URL:            http://localhost:8090/events
+Description:    Récupère la liste complète de tous les événements
+Code Réponse:   200 OK (avec données) ou 204 NO CONTENT (aucun événement)
+
+Exemple de réponse (200 OK):
+[
+  {
+    "id": 1,
+    "name": "Conférence Spring Boot",
+    "description": "Une conférence passionnante sur les meilleures pratiques Spring Boot",
+    "image": "https://example.com/image1.jpg",
+    "maxParticipants": 100,
+    "startDate": "2024-04-07T09:00:00",
+    "endDate": "2024-04-07T11:00:00",
+    "location": "Salle A - ESPRIT",
+    "rating": 4.5,
+    "status": "UPCOMING",
+    "createdAt": "2024-04-01T10:00:00",
+    "updatedAt": "2024-04-01T10:00:00",
+    "currentParticipants": 45
+  },
+  {
+    "id": 2,
+    "name": "Workshop Microservices",
+    "description": "Découvrez comment construire une architecture microservices avec Spring Cloud",
+    "image": "https://example.com/image2.jpg",
+    "maxParticipants": 50,
+    "startDate": "2024-04-14T10:00:00",
+    "endDate": "2024-04-14T13:00:00",
+    "location": "Salle B - ESPRIT",
+    "rating": 4.8,
+    "status": "UPCOMING",
+    "createdAt": "2024-04-01T10:00:00",
+    "updatedAt": "2024-04-01T10:00:00",
+    "currentParticipants": 38
+  }
+]
+
+─────────────────────────────────────────────
+
+🔍 RÉCUPÉRER UN ÉVÉNEMENT PAR SON ID
+───────────────────────────────────────────
+Méthode HTTP:   GET
+URL:            http://localhost:8090/events/{id}
+Description:    Récupère les détails d'un événement spécifique
+Paramètre:      {id} = numéro de l'ID de l'événement (ex: 1, 2, 3, etc.)
+Code Réponse:   200 OK (trouvé) ou 404 NOT FOUND (non trouvé)
+
+Exemples d'URL:
+- http://localhost:8090/events/1
+- http://localhost:8090/events/2
+
+Réponse (si l'événement existe):
+{
+  "id": 1,
+  "name": "Conférence Spring Boot",
+  "description": "Une conférence passionnante sur les meilleures pratiques Spring Boot",
+  ...
+}
+
+Réponse (si l'événement n'existe pas):
+404 NOT FOUND
+
+================================================================================
+CRUD - UPDATE (Modifier un événement)
+================================================================================
+
+✏️  MODIFIER UN ÉVÉNEMENT
+───────────────────────────────────────────
+Méthode HTTP:   PUT
+URL:            http://localhost:8090/events/{id}
+Description:    Modifie certains ou tous les champs d'un événement existant
+Paramètre:      {id} = numéro de l'ID de l'événement
+Code Réponse:   200 OK (modifié) ou 404 NOT FOUND ou 400 BAD REQUEST
+
+Exemple d'URL:  http://localhost:8090/events/1
+
+JSON à envoyer (vous pouvez modifier certains champs ou tous):
+{
+  "name": "Conférence Spring Boot Avancé",
+  "description": "Une conférence mise à jour sur les meilleures pratiques Spring Boot 3.0",
+  "maxParticipants": 120,
+  "rating": 4.7,
+  "status": "ONGOING"
+}
+
+Vous ne devez envoyer que les champs que vous voulez modifier. 
+Les autres champs garderont leurs valeurs existantes.
+
+Exemple de réponse (200 OK):
+{
+  "id": 1,
+  "name": "Conférence Spring Boot Avancé",
+  "description": "Une conférence mise à jour sur les meilleures pratiques Spring Boot 3.0",
+  ...
+  "updatedAt": "2024-04-01T11:45:00"
+}
+
+⚠️  VALIDATIONS:
+- Si les dates sont modifiées: startDate doit être avant endDate
+- Les mêmes contrôles de validation s'appliquent qu'à la création
+- updatedAt est automatiquement mis à jour lors de la modification
+
+================================================================================
+CRUD - DELETE (Supprimer un événement)
+================================================================================
+
+🗑️  SUPPRIMER UN ÉVÉNEMENT
+───────────────────────────────────────────
+Méthode HTTP:   DELETE
+URL:            http://localhost:8090/events/{id}
+Description:    Supprime complètement un événement de la base de données
+Paramètre:      {id} = numéro de l'ID de l'événement
+Code Réponse:   204 NO CONTENT (supprimé) ou 404 NOT FOUND (non trouvé)
+
+Exemple d'URL:  http://localhost:8090/events/3
+
+Réponse (204 NO CONTENT):
+Aucun corps de réponse - la suppression a réussi
+
+Réponse (404 NOT FOUND):
+L'événement n'existe pas
+
+================================================================================
+RECHERCHE INTELLIGENTE
+================================================================================
+
+🔎 RECHERCHER DES ÉVÉNEMENTS PAR TEXTE
+───────────────────────────────────────────
+Méthode HTTP:   GET
+URL:            http://localhost:8090/events/search/by-text
+Description:    Recherche les événements dont le nom, la description ou la location
+                contient le texte saisi (recherche insensible à la casse)
+Paramètre:      searchText = le texte à rechercher (optionnel, insensible à la casse)
+Code Réponse:   200 OK (avec résultats) ou 204 NO CONTENT (aucun résultat)
+
+Exemples d'URL:
+- http://localhost:8090/events/search/by-text?searchText=Spring
+- http://localhost:8090/events/search/by-text?searchText=Salle A
+- http://localhost:8090/events/search/by-text?searchText=Microservices
+- http://localhost:8090/events/search/by-text (retourne tous les événements)
+
+Exemple de réponse (si "Spring" est trouvé dans au moins un événement):
+[
+  {
+    "id": 1,
+    "name": "Conférence Spring Boot",
+    "description": "Une conférence passionnante sur les meilleures pratiques Spring Boot",
+    ...
+  }
+]
+
+💡 FONCTIONNEMENT DE LA RECHERCHE:
+- La recherche cherche dans: name, description, location
+- La recherche est insensible à la casse (Spring, SPRING, spring retournent le même résultat)
+- La recherche retourne les événements contenant le texte (recherche partielle)
+- Exemple: rechercher "Spring" retournera "Spring Boot", "Spring Cloud", etc.
+
+================================================================================
+STATISTIQUES
+================================================================================
+
+📊 RÉCUPÉRER LES STATISTIQUES DES ÉVÉNEMENTS
+───────────────────────────────────────────
+Méthode HTTP:   GET
+URL:            http://localhost:8090/events/stats/all
+Description:    Retourne des statistiques globales sur tous les événements
+Code Réponse:   200 OK
+
+Exemple d'URL:  http://localhost:8090/events/stats/all
+
+Exemple de réponse:
+{
+  "totalEvents": 3,
+  "upcomingEvents": 2,
+  "ongoingEvents": 0,
+  "finishedEvents": 1,
+  "cancelledEvents": 0,
+  "averageParticipants": 57.67,
+  "averageRating": 4.5
+}
+
+📈 INTERPRÉTATION DES STATISTIQUES:
+- totalEvents: nombre total d'événements en base de données
+- upcomingEvents: nombre d'événements à venir (status = UPCOMING)
+- ongoingEvents: nombre d'événements en cours (status = ONGOING)
+- finishedEvents: nombre d'événements terminés (status = FINISHED)
+- cancelledEvents: nombre d'événements annulés (status = CANCELLED)
+- averageParticipants: nombre moyen de participants par événement
+- averageRating: note moyenne de tous les événements (entre 0 et 5)
+
+================================================================================
+FILTRER PAR STATUS
+================================================================================
+
+🏷️  RÉCUPÉRER LES ÉVÉNEMENTS PAR STATUS
+───────────────────────────────────────────
+Méthode HTTP:   GET
+URL:            http://localhost:8090/events/filter/status
+Description:    Récupère les événements avec un status spécifique
+Paramètre:      status = UPCOMING, ONGOING, FINISHED, ou CANCELLED
+Code Réponse:   200 OK (avec résultats) ou 204 NO CONTENT (aucun résultat)
+
+Exemples d'URL:
+- http://localhost:8090/events/filter/status?status=UPCOMING
+- http://localhost:8090/events/filter/status?status=ONGOING
+- http://localhost:8090/events/filter/status?status=FINISHED
+- http://localhost:8090/events/filter/status?status=CANCELLED
+
+Exemple de réponse (pour status=UPCOMING):
+[
+  {
+    "id": 1,
+    "name": "Conférence Spring Boot",
+    "status": "UPCOMING",
+    ...
+  },
+  {
+    "id": 2,
+    "name": "Workshop Microservices",
+    "status": "UPCOMING",
+    ...
+  }
+]
+
+📋 LES DIFFÉRENTS STATUS:
+- UPCOMING:  L'événement est programmé pour l'avenir
+- ONGOING:   L'événement est actuellement en cours
+- FINISHED:  L'événement est terminé
+- CANCELLED: L'événement a été annulé
+
+================================================================================
+GESTION DES PARTICIPANTS
+================================================================================
+
+➕ AJOUTER UN PARTICIPANT À UN ÉVÉNEMENT
+───────────────────────────────────────────
+Méthode HTTP:   PUT
+URL:            http://localhost:8090/events/{id}/add-participant
+Description:    Ajoute 1 participant à un événement
+Paramètre:      {id} = numéro de l'ID de l'événement
+Code Réponse:   200 OK (ajouté) ou 404 NOT FOUND ou 400 BAD REQUEST
+
+Exemple d'URL:  http://localhost:8090/events/1/add-participant
+
+Corps de la requête: Aucun (laissez vide)
+
+Exemple de réponse (200 OK):
+{
+  "id": 1,
+  "name": "Conférence Spring Boot",
+  "currentParticipants": 46,  ← Augmenté de 1
+  "maxParticipants": 100,
+  ...
+}
+
+⚠️  ERREURS POSSIBLES:
+- 404 NOT FOUND: L'événement n'existe pas
+- 400 BAD REQUEST: L'événement est complet (currentParticipants >= maxParticipants)
+
+─────────────────────────────────────────────
+
+➖ RETIRER UN PARTICIPANT D'UN ÉVÉNEMENT
+───────────────────────────────────────────
+Méthode HTTP:   PUT
+URL:            http://localhost:8090/events/{id}/remove-participant
+Description:    Retire 1 participant d'un événement
+Paramètre:      {id} = numéro de l'ID de l'événement
+Code Réponse:   200 OK (retiré) ou 404 NOT FOUND ou 400 BAD REQUEST
+
+Exemple d'URL:  http://localhost:8090/events/1/remove-participant
+
+Corps de la requête: Aucun (laissez vide)
+
+Exemple de réponse (200 OK):
+{
+  "id": 1,
+  "name": "Conférence Spring Boot",
+  "currentParticipants": 44,  ← Diminué de 1
+  "maxParticipants": 100,
+  ...
+}
+
+⚠️  ERREURS POSSIBLES:
+- 404 NOT FOUND: L'événement n'existe pas
+- 400 BAD REQUEST: L'événement n'a pas de participant à retirer (currentParticipants = 0)
+
+================================================================================
+SCÉNARIO DE TEST COMPLET RECOMMANDÉ
+================================================================================
+
+Voici l'ordre recommandé pour tester l'API complètement:
+
+1. ✓ Vérifier que le service est actif
+   GET http://localhost:8090/events/hello
+
+2. ✓ Lister tous les événements
+   GET http://localhost:8090/events
+
+3. ✓ Créer un nouvel événement
+   POST http://localhost:8090/events/create
+   (Voir JSON d'exemple plus haut)
+
+4. ✓ Récupérer cet événement par son ID
+   GET http://localhost:8090/events/{id}
+
+5. ✓ Modifier cet événement
+   PUT http://localhost:8090/events/{id}
+
+6. ✓ Ajouter un participant
+   PUT http://localhost:8090/events/{id}/add-participant
+
+7. ✓ Retirer un participant
+   PUT http://localhost:8090/events/{id}/remove-participant
+
+8. ✓ Rechercher des événements
+   GET http://localhost:8090/events/search/by-text?searchText=Spring
+
+9. ✓ Récupérer les statistiques
+   GET http://localhost:8090/events/stats/all
+
+10. ✓ Filtrer par status
+    GET http://localhost:8090/events/filter/status?status=UPCOMING
+
+11. ✓ Supprimer un événement
+    DELETE http://localhost:8090/events/{id}
+
+================================================================================
+ACCÈS VIA API GATEWAY
+================================================================================
+
+📌 ACCÈS DIRECT (pour les tests en développement):
+   http://localhost:8090/events/...
+
+📌 ACCÈS VIA API GATEWAY (en production):
+   http://localhost:8080/events/...
+   (Supposant que l'API Gateway est sur le port par défaut 8080)
+
+Le microservice doit être enregistré auprès d'Eureka Server pour que
+l'API Gateway puisse le découvrir et router les requêtes correctement.
+
+================================================================================
+H2 CONSOLE (Visualiser la base de données)
+================================================================================
+
+Pour visualiser et tester les données directement dans la base H2:
+
+URL: http://localhost:8090/h2
+JDBC URL: jdbc:h2:mem:eventDB
+Username: admin
+Password: (laisser vide)
+
+Vous pouvez exécuter des requêtes SQL comme:
+- SELECT * FROM EVENT;
+- SELECT COUNT(*) FROM EVENT;
+- SELECT * FROM EVENT WHERE STATUS = 'UPCOMING';
+
+================================================================================
+NOTES IMPORTANTES
+================================================================================
+
+1. Les DateTime doivent être au format ISO: YYYY-MM-DDThh:mm:ss
+   Exemple: "2024-04-15T09:00:00"
+
+2. Toutes les dates/heures sont en heure locale du serveur
+
+3. Le microservice démarre avec 3 événements d'exemple
+
+4. Les champs id, createdAt, updatedAt, status, currentParticipants sont
+   gérés automatiquement par le serveur
+
+5. Pour les tests avec Postman:
+   - Définir le Header: Content-Type: application/json
+   - Copier-coller le JSON dans l'onglet "raw" de Postman
+
+6. En cas d'erreur, vérifier:
+   - Que Eureka Server (port 8761) est actif
+   - Que MSEvent est bien lancé (port 8090)
+   - Que les données JSON sont bien formatées
+   - Les logs de la console pour plus de détails
+
+================================================================================

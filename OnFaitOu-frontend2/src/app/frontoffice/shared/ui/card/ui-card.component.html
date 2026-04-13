@@ -1,0 +1,9 @@
+<article class="ui-card" [class.compact]="compact">
+  <header *ngIf="title || subtitle" class="ui-card-header">
+    <h3 *ngIf="title">{{ title }}</h3>
+    <p *ngIf="subtitle">{{ subtitle }}</p>
+  </header>
+  <div class="ui-card-body">
+    <ng-content></ng-content>
+  </div>
+</article>
