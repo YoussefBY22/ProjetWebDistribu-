@@ -1,0 +1,9 @@
+tn\esprit\reservation\domain\Reservation.class
+tn\esprit\reservation\domain\ReservationStatus.class
+tn\esprit\reservation\repository\ReservationRepository.class
+tn\esprit\reservation\dto\EventStatDto.class
+tn\esprit\reservation\dto\ReservationRequest.class
+tn\esprit\reservation\ReservationApplication.class
+tn\esprit\reservation\dto\ReservationResponse.class
+tn\esprit\reservation\controller\ReservationController.class
+tn\esprit\reservation\service\ReservationService.class
